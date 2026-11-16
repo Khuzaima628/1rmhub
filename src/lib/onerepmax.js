@@ -551,3 +551,23 @@ export function warmupSets({ topWeight, topReps, startWeight, percents, repsPerS
   sets.push({ label: 'Top set', weight: round3(top), reps: topReps, pct: 100 });
   return sets;
 }
+
+/**
+ * The RPE chart popularized by Mike Tuchscherer / Reactive Training Systems
+ * (RTS), as reproduced identically by independent published copies (sources on
+ * /rpe-calculator/). Every cell depends only on reps + reps in reserve
+ * ("effective reps"), so the whole chart is this one list: % of 1RM for
+ * effective reps 1, 1.5, 2, ... 13.5. Tuchscherer presents it as a guide, not a
+ * way to derive a max.
+ */
+const RTS_BY_EFFECTIVE_REPS = [
+  100, 97.8, 95.5, 93.9, 92.2, 90.7, 89.2, 87.8, 86.3, 85.0, 83.7, 82.4, 81.1, 79.9,
+  78.6, 77.4, 76.2, 75.1, 73.9, 72.3, 70.7, 69.4, 68.0, 66.7, 65.3, 64.0,
+];
+
+/** RTS chart % of 1RM for `reps` at `rpe`, or null outside the published chart (1–10 reps, RPE 6.5–10). */
+export function rtsPercent(reps, rpe) {
+  if (!Number.isInteger(reps) || reps < 1 || reps > 10 || rpe < 6.5 || rpe > 10 || (rpe * 2) % 1 !== 0) return null;
+  const effective = reps + (10 - rpe);
+  return RTS_BY_EFFECTIVE_REPS[Math.round((effective - 1) * 2)] ?? null;
+}

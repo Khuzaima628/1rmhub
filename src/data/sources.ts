@@ -143,6 +143,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Tadlock, J. (2011). Smolov base mesocycle: the same scheme with 20 lb (10 kg) added in week 2 and 30 lb (15 kg) in week 3 (independent published copy).',
     url: 'https://justintadlock.com/archives/2011/12/05/smolov-base-mesocycle',
   },
+  rtschart: {
+    id: 'rtschart',
+    text: 'Tuchscherer, M. Reactive Training Systems RPE chart, as reproduced identically by independent published copies (e.g. FitnessVolt, SensAI). The chart is described by its author as a guide, not a method for deriving a 1RM.',
+    url: 'https://fitnessvolt.com/rpe-training/guides/tuchscherer-chart-explained',
+  },
   opldata: {
     id: 'opldata',
     text: 'OpenPowerlifting. Powerlifting competition results database, released into the public domain. Raw full-power results; see the export date on the page.',

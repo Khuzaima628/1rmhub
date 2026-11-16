@@ -3,6 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  rtsPercent,
   estimateAll, estimateFromRpe, validateRpeInput, rpeFraction, rirFromRpe, RPE_VALUES, epley,
 } from '../../src/lib/onerepmax.js';
 import { dotsScore, dotsDenominator, DOTS_COEFFICIENTS } from '../../src/lib/dots.js';
@@ -142,5 +143,24 @@ describe('DOTS score', () => {
     expect(() => dotsScore(0, 80, 'male')).toThrow(RangeError);
     expect(() => dotsScore(500, -1, 'male')).toThrow(RangeError);
     expect(() => dotsScore(500, 80, 'other')).toThrow();
+  });
+});
+
+describe('RTS (Tuchscherer) RPE chart', () => {
+  it('matches the published chart values', () => {
+    expect(rtsPercent(1, 10)).toBe(100);
+    expect(rtsPercent(1, 9)).toBe(95.5);
+    expect(rtsPercent(2, 10)).toBe(95.5);
+    expect(rtsPercent(5, 8)).toBe(81.1);
+    expect(rtsPercent(10, 6.5)).toBe(64.0);
+  });
+  it('depends only on reps + reps in reserve', () => {
+    expect(rtsPercent(3, 9)).toBe(rtsPercent(4, 10));
+    expect(rtsPercent(6, 7.5)).toBe(rtsPercent(8, 9.5));
+  });
+  it('returns null outside the published chart', () => {
+    expect(rtsPercent(11, 10)).toBeNull();
+    expect(rtsPercent(5, 6)).toBeNull();
+    expect(rtsPercent(5, 8.3)).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import RelatedLinks from '../components/RelatedLinks.astro';
 import SourceList from '../components/SourceList.astro';
 import AdSlot from '../components/AdSlot.astro';
 import PrintChart from '../components/PrintChart.astro';
-import { rpeFraction, rirFromRpe, RPE_VALUES } from '../lib/onerepmax.js';
+import { rpeFraction, rirFromRpe, RPE_VALUES, rtsPercent } from '../lib/onerepmax.js';
 import { webAppNode, webPageNode } from '../lib/schema';
 import { LINKS } from '../data/links';
 import { SITE, formatDate, reviewedFor, EDITOR } from '../config/site';
@@ -24,6 +24,12 @@ const chartRows = Array.from({ length: 10 }, (_, i) => i + 1).map((reps) => ({
 }));
 // RIR → RPE rows from the same scale the calculator offers.
 const rirRows = RPE_VALUES.filter((rpe) => Number.isInteger(rpe)).map((rpe) => ({ rpe, rir: rirFromRpe(rpe) }));
+// The widely used Tuchscherer (RTS) chart, shown next to ours for comparison.
+const rtsRpes = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5];
+const rtsRows = Array.from({ length: 10 }, (_, i) => i + 1).map((reps) => ({
+  reps,
+  cells: rtsRpes.map((rpe) => rtsPercent(reps, rpe)),
+}));
 const jsonLd = [
   webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
   webAppNode({ site, url, name: '1RMHub RPE Calculator', description,
@@ -117,6 +123,34 @@ const jsonLd = [
       </PrintChart>
     </section>
 
+    <section aria-labelledby="rts-heading">
+      <h2 id="rts-heading">The Tuchscherer (RTS) RPE chart</h2>
+      <p>
+        Many coaches use a different chart, popularized by Mike Tuchscherer of Reactive Training Systems
+        (RTS). It is shown below as it appears in published copies. The two charts agree closely around
+        5 reps and differ by up to about 2 percentage points at very low reps: for 2 reps at RPE 10,
+        ours gives {(rpeFraction(2, 10)! * 100).toFixed(1)}% and the RTS chart gives {rtsPercent(2, 10)!.toFixed(1)}%.
+        Tuchscherer presents his chart as a training guide rather than a way to work out a max. The
+        calculator above uses our Epley-based method, which is published and checked in our tests.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Tuchscherer (RTS) RPE chart: % of 1RM by reps and RPE, as published</caption>
+          <thead>
+            <tr><th scope="col">Reps</th>{rtsRpes.map((r) => <th scope="col" class="num">RPE {r}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rtsRows.map((row) => (
+              <tr>
+                <th scope="row">{row.reps}</th>
+                {row.cells.map((c) => <td class="num">{c === null ? '—' : `${c.toFixed(1)}%`}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section aria-labelledby="accuracy-rpe-heading">
       <h2 id="accuracy-rpe-heading">How accurate is RPE?</h2>
       <p>
@@ -158,5 +192,5 @@ const jsonLd = [
   <AdSlot />
 
   <RelatedLinks items={[LINKS.rpeGuide, LINKS.home, LINKS.percent, LINKS.trainingMax]} />
-  <SourceList ids={['zourdos', 'sbsrir', 'helms2018', 'epley']} />
+  <SourceList ids={['zourdos', 'sbsrir', 'helms2018', 'epley', 'rtschart']} />
 </BaseLayout>
