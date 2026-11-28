@@ -5,8 +5,12 @@
    (set before first paint by the inline script in BaseLayout.astro).
    ========================================================================== */
 
+/* The hidden attribute must always win over display rules such as
+   .plate-checks { display: flex } (otherwise hidden panels still show). */
+[hidden] { display: none !important; }
+
 :root {
-  --bg: #f3f4f7;              /* page background: cards sit on it in white */
+  --bg: #f3f4f7;             /* page background: cards sit on it in white */
   --bg-soft: #eceff3;         /* insets: table headers, answer boxes, secondary buttons */
   --card: #ffffff;
   --input: #ffffff;
