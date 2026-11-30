@@ -420,3 +420,12 @@ describe('visible text spacing', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('RPE guide chart', () => {
+  it('lists every rep count from 1 to 10, including 7 and 9', () => {
+    const html = readFileSync(join(DIST, 'guides', 'rpe-scale', 'index.html'), 'utf8');
+    const table = html.slice(html.indexOf('Estimated percentage of 1RM by reps and RPE'));
+    const rows = [...table.slice(0, table.indexOf('</table>')).matchAll(/<th scope="row"[^>]*>(\d+)<\/th>/g)].map((m) => Number(m[1]));
+    expect(rows).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+});

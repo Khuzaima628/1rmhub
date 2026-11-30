@@ -3,13 +3,14 @@ title: 'RPE Scale and Chart Explained: RIR and % of 1RM'
 shortTitle: 'RPE Scale Explained'
 description: 'What RPE means in lifting, the RPE 6–10 scale with reps in reserve, how to rate a set honestly, and an RPE chart that converts reps and RPE to % of 1RM.'
 published: 2026-11-09
+updated: 2026-11-30
 sources: ['zourdos', 'sbsrir', 'helms2018', 'epley']
 related: ['rpe', 'home', 'percent', 'trainingMax']
 ---
 import { rirFromRpe, rpeFraction, estimateFromRpe, loadableDown } from '../../lib/onerepmax.js';
 
 export const chartRpes = [10, 9, 8, 7, 6];
-export const chartReps = [1, 2, 3, 4, 5, 6, 8, 10];
+export const chartReps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const pct = (f) => (f === null ? '—' : `${(f * 100).toFixed(1)}%`);
 export const f1 = (v) => v.toFixed(1);
 export const ex = estimateFromRpe(100, 5, 8);
