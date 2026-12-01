@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RepMaxCalculator from '../components/RepMaxCalculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { repMaxesFromSet, estimateAll } from '../lib/onerepmax.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Rep Max Calculator: 2RM, 3RM, 5RM and 10RM from One Set';
+const description =
+  'Free rep max calculator: enter one set and see your estimated 1RM, 2RM, 3RM, 5RM and 10RM, with a rep max chart from six published formulas.';
+const path = '/rep-max-calculator/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+// Every number on this page comes from the same tested code as the calculator.
+const f1 = (v: number) => String(Math.round(v * 10) / 10);
+const chart = repMaxesFromSet(100, 1); // a 100 max → each row is a % of 1RM
+const pct = (r: number) => chart[r - 1];
+const ex2 = estimateAll(100, 2); // "1RM from a 2RM": 100 kg for 2
+const ex3 = estimateAll(100, 3);
+const ex10 = repMaxesFromSet(225, 10)[0]; // 225 lb for 10
+const from5 = repMaxesFromSet(100, 5); // 100 kg × 5 → other rep maxes
+
+const faqs = [
+  {
+    q: 'What is a rep max (RM)?',
+    a: `A rep max is the heaviest weight you can lift for a given number of reps with good form. Your 1RM is the most you can lift once, your 3RM the most you can lift three times and your 10RM the most you can lift ten times. On average a 3RM is about ${f1(pct(3).average)}% of a 1RM and a 10RM about ${f1(pct(10).average)}%.`,
+  },
+  {
+    q: 'How do I calculate my 1RM from a 2RM or 3RM?',
+    a: `Put the weight and reps into a 1RM formula. For 100 kg × 2 the six formulas give ${f1(ex2.min)}–${f1(ex2.max)} kg, an average of ${f1(ex2.average)} kg. For 100 kg × 3 they give ${f1(ex3.min)}–${f1(ex3.max)} kg, an average of ${f1(ex3.average)} kg. Low-rep sets like these need the least guessing.`,
+  },
+  {
+    q: 'What percentage of 1RM is a 5RM?',
+    a: `About ${f1(pct(5).average)}% on average across the six formulas, with a range of ${f1(pct(5).min)}–${f1(pct(5).max)}%. That is why programs often prescribe sets of five at around 85% of a max.`,
+  },
+  {
+    q: 'How accurate is a 10RM estimate?',
+    a: 'Less accurate than a low-rep estimate. Above about 10 reps the formulas spread apart and muscular endurance differs a lot between people, so a 10RM can miss your true max by a wide margin. For the best estimate, use a set of 3–6 clean reps.',
+  },
+];
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub Rep Max Calculator', description,
+    features: ['1RM to 12RM from one set', 'Average and range of six published formulas', 'Percent of 1RM for every rep max'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Rep Max Calculator', href: path }]} jsonLd={jsonLd}>
+  <h1>Rep Max Calculator</h1>
+  <p class="lead">
+    Enter one set you have lifted and see your estimated rep max for every number of reps from 1 to
+    12: your 1RM, 2RM, 3RM, 5RM, 10RM and the rest.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <RepMaxCalculator />
+
+  <div class="prose">
+    <section aria-labelledby="rm-what-heading">
+      <h2 id="rm-what-heading">What is a rep max?</h2>
+      <p class="answer">
+        A rep max (RM) is the heaviest weight you can lift for a set number of reps with good form.
+        A <strong>1RM</strong> is your one rep max, a <strong>3RM</strong> the most you can lift for three
+        reps and a <strong>10RM</strong> the most for ten. If your 5RM is 100 kg, the formulas put your
+        3RM at about {f1(from5[2].average)} kg, your 1RM at about {f1(from5[0].average)} kg and your 10RM at
+        about {f1(from5[9].average)} kg.
+      </p>
+    </section>
+
+    <section aria-labelledby="rm-chart-heading">
+      <h2 id="rm-chart-heading">Rep max chart: % of 1RM for each rep max</h2>
+      <p>
+        Each row shows how heavy a rep max is compared with a 1RM: the average of the six formulas and
+        the range from the lowest to the highest. The last two columns apply it to a 100 kg and a
+        225 lb max.
+      </p>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Rep max chart: % of 1RM by number of reps (six-formula average and range)</caption>
+          <thead><tr><th scope="col">Rep max</th><th scope="col" class="num">% of 1RM</th><th scope="col" class="num">Range</th><th scope="col" class="num">100 kg max</th><th scope="col" class="num">225 lb max</th></tr></thead>
+          <tbody>
+            {chart.map((r) => (
+              <tr>
+                <th scope="row">{r.reps}RM</th>
+                <td class="num">{f1(r.average)}%</td>
+                <td class="num">{r.min === r.max ? '—' : `${f1(r.min)}–${f1(r.max)}%`}</td>
+                <td class="num">{f1(r.average)} kg</td>
+                <td class="num">{f1(r.average * 2.25)} lb</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      </PrintChart>
+      <p>
+        Above 10 reps the range widens fast, so treat the 11RM and 12RM rows as rough guides. The
+        percentages also differ between lifts and between people: some lifters can do more reps at a
+        given percentage than the chart suggests, and some fewer.
+      </p>
+    </section>
+
+    <section aria-labelledby="rm-how-heading">
+      <h2 id="rm-how-heading">How the calculator works</h2>
+      <ol>
+        <li><strong>Your set gives a 1RM.</strong> Each of the six formulas (Epley, Brzycki, Lombardi, Mayhew, O&rsquo;Conner and Wathan) turns your weight and reps into an estimated 1RM, exactly as the <a href="/">one rep max calculator</a> does.</li>
+        <li><strong>The 1RM gives every other rep max.</strong> Each formula is then run backwards to find the weight that would match that 1RM at 2, 3, 4 &hellip; 12 reps.</li>
+        <li><strong>You see the average and the range.</strong> The average of the six is a summary of where they agree, not a more accurate formula. The range shows how much they disagree.</li>
+      </ol>
+      <p>
+        For example, 225 lb for 10 reps gives an estimated 1RM of {f1(ex10.average)} lb (range
+        {' '}{f1(ex10.min)}&ndash;{f1(ex10.max)} lb). At the rep count you entered, every formula returns
+        the weight you lifted, because that is a rep max you already know.
+      </p>
+    </section>
+
+    <section aria-labelledby="rm-faq-heading">
+      <h2 id="rm-faq-heading">Rep max: common questions</h2>
+      {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.home, LINKS.percent, LINKS.formulas, LINKS.test]} />
+  <SourceList ids={['epley', 'brzycki', 'lombardi', 'mayhew', 'oconner', 'wathan']} />
+</BaseLayout>

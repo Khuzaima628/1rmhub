@@ -1,0 +1,69 @@
+---
+// Rep max calculator: one set in (weight × reps), the 1RM–12RM chart out.
+// Unit-free (same unit in and out). Math: repMaxesFromSet in src/lib/onerepmax.js (tested).
+---
+<section class="card calculator" aria-labelledby="rep-max-heading" data-rep-max-calculator>
+  <h2 id="rep-max-heading">Rep max calculator</h2>
+  <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The rep max chart below works without it.</p></noscript>
+  <p class="hint">Enter one recent set taken close to failure. Use kg or lb; the results are in the same unit.</p>
+  <form id="rm-form" novalidate>
+    <div class="field-row two">
+      <div class="field">
+        <label for="rm-weight">Weight lifted</label>
+        <input id="rm-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 100" autocomplete="off" aria-describedby="rm-error" />
+      </div>
+      <div class="field">
+        <label for="rm-reps">Reps (1–12)</label>
+        <input id="rm-reps" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="e.g. 5" autocomplete="off" aria-describedby="rm-error" />
+      </div>
+    </div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Calculate my rep maxes</button></div>
+    <p class="error" id="rm-error" role="alert" hidden></p>
+  </form>
+  <div id="rm-result" aria-live="polite"></div>
+</section>
+
+<script>
+  import { validateInput, repMaxesFromSet, confidenceNote } from '../lib/onerepmax.js';
+  import { esc, num, showFieldError, clearFieldError, scrollToEl } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-rep-max-calculator]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('#rm-form')!;
+    const weightEl = root.querySelector<HTMLInputElement>('#rm-weight')!;
+    const repsEl = root.querySelector<HTMLInputElement>('#rm-reps')!;
+    const errorEl = root.querySelector<HTMLElement>('#rm-error')!;
+    const out = root.querySelector<HTMLElement>('#rm-result')!;
+    const one = (v: number) => num(v, 1);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFieldError(errorEl, [weightEl, repsEl]);
+      out.innerHTML = '';
+      const check = validateInput(weightEl.value, repsEl.value);
+      if (!check.ok) return showFieldError(errorEl, check.error, check.field === 'reps' ? repsEl : weightEl);
+
+      const { weight, reps } = check;
+      const rows = repMaxesFromSet(weight, reps);
+      const max = rows[0];
+      const body = rows.map((r) => {
+        const yours = r.reps === reps;
+        const range = r.min === r.max ? '—' : `${one(r.min)}–${one(r.max)}`;
+        return `<tr${yours ? ' class="primary-row"' : ''}><th scope="row">${r.reps}RM${yours ? ' (your set)' : ''}</th>
+          <td class="num"><strong>${esc(one(r.average))}</strong></td><td class="num">${esc(range)}</td>
+          <td class="num">${esc(one((r.average / max.average) * 100))}%</td></tr>`;
+      }).join('');
+
+      out.innerHTML = `<div class="result-box">
+        <p class="plate-load"><strong>Estimated 1RM: ${esc(one(max.average))}</strong>
+          ${max.min === max.max ? '' : `(the six formulas range from ${esc(one(max.min))} to ${esc(one(max.max))})`}</p>
+        <p>${esc(confidenceNote(reps))}</p>
+        <div class="table-wrap"><table>
+          <caption>Your rep maxes from ${esc(num(weight))} × ${reps}: the most you could lift for each number of reps</caption>
+          <thead><tr><th scope="col">Rep max</th><th scope="col" class="num">Average</th><th scope="col" class="num">Range</th><th scope="col" class="num">% of 1RM</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+        <p class="disclaimer">Average and range of the six formulas. Estimates of reps to failure with good form. Real lifters vary, especially above 10 reps, so treat them as a guide.</p></div>`;
+      scrollToEl(out);
+    });
+  }
+</script>

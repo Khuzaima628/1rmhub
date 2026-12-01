@@ -17,6 +17,7 @@ export const LINKS = {
   legPress: { href: '/leg-press-calculator/', title: 'Leg Press Calculator', text: 'Estimate a leg press max — and why sled weight and machine type matter.' },
   deadliftStandards: { href: '/deadlift-standards/', title: 'Deadlift Standards', text: 'Real deadlift percentiles by weight class from raw powerlifting meets.' },
   smolov: { href: '/smolov-calculator/', title: 'Smolov Calculator', text: 'Every weight for the Smolov squat base cycle, from your 1RM.' },
+  repMax: { href: '/rep-max-calculator/', title: 'Rep Max Calculator', text: 'Your 2RM, 3RM, 5RM and 10RM from one set, with a rep max chart.' },
   percent: { href: '/1rm-percentage-calculator/', title: '1RM Percentage Calculator', text: 'Turn a known 1RM into working weights, e.g. 80% for sets of five.' },
   plates: { href: '/plate-calculator/', title: 'Plate Calculator', text: 'See which plates to load per side — never over your target.' },
   warmup: { href: '/warm-up-calculator/', title: 'Warm-up Calculator', text: 'Build a warm-up ramp to your top set, with loadable weights.' },

@@ -296,6 +296,35 @@ export function repMaxTable(e1rm) {
 }
 
 /**
+ * Rep max chart from one set: for every rep count from 1 to `toReps`, the
+ * weight each of the six formulas says you could lift for that many reps to
+ * failure. Every formula is linear in the weight (1RM = w × k(r)), so each one
+ * first gives its own 1RM from the set (the set itself when reps = 1, as in
+ * estimateAll) and then the r-rep max is that 1RM ÷ k(r). At the set's own rep
+ * count every formula returns the weight lifted. Row 1 equals estimateAll().
+ * Same unit in, same unit out. Returns [{ reps, average, min, max, byFormula }].
+ */
+export function repMaxesFromSet(weight, reps, toReps = MAX_REPS) {
+  if (!(weight > 0) || !Number.isInteger(reps) || reps < MIN_REPS || reps > MAX_REPS) {
+    throw new RangeError('repMaxesFromSet needs a positive weight and 1–12 whole reps');
+  }
+  const oneRm = FORMULAS.map((f) => (reps === 1 ? weight : f.fn(weight, reps)));
+  const rows = [];
+  for (let r = 1; r <= toReps; r += 1) {
+    // At the set's own rep count the answer is the set itself (avoids rounding drift).
+    const values = FORMULAS.map((f, i) => (r === reps ? weight : r === 1 ? oneRm[i] : oneRm[i] / f.fn(1, r)));
+    rows.push({
+      reps: r,
+      average: values.reduce((s, v) => s + v, 0) / values.length,
+      min: Math.min(...values),
+      max: Math.max(...values),
+      byFormula: Object.fromEntries(FORMULAS.map((f, i) => [f.id, values[i]])),
+    });
+  }
+  return rows;
+}
+
+/**
  * Formula comparison grid: for each rep count, every formula's estimate as a
  * percentage of the weight lifted (raw formula output — no 1-rep override),
  * plus the spread. Used to build the published comparison tables, so the

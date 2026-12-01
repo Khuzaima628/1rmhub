@@ -66,7 +66,7 @@ describe('every indexable page has complete, unique metadata', () => {
     expect(routes).toEqual([
       '/', '/1rm-percentage-calculator/', '/531-calculator/', '/about/', '/barbell-row-calculator/', '/bench-press-calculator/',
       '/contact/', '/deadlift-calculator/', '/disclaimer/', '/guides/', '/guides/1rm-formulas/',
-      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/',
+      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/',
     ].sort());
   });
 
@@ -427,5 +427,15 @@ describe('RPE guide chart', () => {
     const table = html.slice(html.indexOf('Estimated percentage of 1RM by reps and RPE'));
     const rows = [...table.slice(0, table.indexOf('</table>')).matchAll(/<th scope="row"[^>]*>(\d+)<\/th>/g)].map((m) => Number(m[1]));
     expect(rows).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+});
+
+describe('Rep max calculator page', () => {
+  it('has the rep max chart from 1RM to 12RM', () => {
+    const html = readFileSync(join(DIST, 'rep-max-calculator', 'index.html'), 'utf8');
+    const table = html.slice(html.indexOf('Rep max chart: % of 1RM by number of reps'));
+    const rows = [...table.slice(0, table.indexOf('</table>')).matchAll(/<th scope="row"[^>]*>(\d+)RM<\/th>/g)].map((m) => Number(m[1]));
+    expect(rows).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(html).toContain('data-rep-max-calculator');
   });
 });
