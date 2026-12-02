@@ -164,3 +164,28 @@ describe('RTS (Tuchscherer) RPE chart', () => {
     expect(rtsPercent(5, 8.3)).toBeNull();
   });
 });
+
+describe('backoffSet', () => {
+  it('matches the plan tool: Average Estimate of the top set × rpeFraction', async () => {
+    const { backoffSet, estimateFromRpe, rpeFraction } = await import('../../src/lib/onerepmax.js');
+    const b = backoffSet(100, 5, 8, 5, 7);
+    expect(b.e1rm).toBeCloseTo(estimateFromRpe(100, 5, 8).average, 9);
+    expect(b.weight).toBeCloseTo(b.e1rm * rpeFraction(5, 7), 9);
+  });
+  it('same reps and RPE as the top set → about the top set weight', async () => {
+    const { backoffSet } = await import('../../src/lib/onerepmax.js');
+    const b = backoffSet(140, 3, 8, 3, 8);
+    expect(Math.abs(b.dropPct)).toBeLessThan(3);
+  });
+  it('an easier backoff is lighter: 5 @ RPE 7 after 5 @ RPE 8 drops a few percent', async () => {
+    const { backoffSet } = await import('../../src/lib/onerepmax.js');
+    const b = backoffSet(100, 5, 8, 5, 7);
+    expect(b.weight).toBeLessThan(100);
+    expect(b.dropPct).toBeGreaterThan(1);
+    expect(b.dropPct).toBeLessThan(6);
+  });
+  it('returns null above the 12-rep limit', async () => {
+    const { backoffSet } = await import('../../src/lib/onerepmax.js');
+    expect(backoffSet(100, 5, 8, 10, 6)).toBeNull();
+  });
+});

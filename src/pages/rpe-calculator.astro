@@ -5,7 +5,8 @@ import RelatedLinks from '../components/RelatedLinks.astro';
 import SourceList from '../components/SourceList.astro';
 import AdSlot from '../components/AdSlot.astro';
 import PrintChart from '../components/PrintChart.astro';
-import { rpeFraction, rirFromRpe, RPE_VALUES, rtsPercent } from '../lib/onerepmax.js';
+import { rpeFraction, rirFromRpe, RPE_VALUES, rtsPercent, backoffSet, loadableDown } from '../lib/onerepmax.js';
+const back = backoffSet(100, 5, 8, 5, 7);
 import { webAppNode, webPageNode } from '../lib/schema';
 import { LINKS } from '../data/links';
 import { SITE, formatDate, reviewedFor, EDITOR } from '../config/site';
@@ -33,7 +34,7 @@ const rtsRows = Array.from({ length: 10 }, (_, i) => i + 1).map((reps) => ({
 const jsonLd = [
   webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
   webAppNode({ site, url, name: '1RMHub RPE Calculator', description,
-    features: ['1RM estimate from weight, reps and RPE', 'Weight for any reps at any RPE', 'Reps-in-reserve scale', 'kg and lb'] }),
+    features: ['1RM estimate from weight, reps and RPE', 'Weight for any reps at any RPE', 'Backoff sets by RPE or fixed percentage drop', 'Reps-in-reserve scale', 'kg and lb'] }),
 ];
 ---
 <BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'RPE Calculator', href: path }]} jsonLd={jsonLd}>
@@ -149,6 +150,22 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section aria-labelledby="backoff-heading">
+      <h2 id="backoff-heading">Backoff sets: how heavy after your top set?</h2>
+      <p>
+        A backoff set is a lighter set done after your heaviest (top) set, for extra practice and volume.
+        There are two common ways to choose the weight, and the calculator shows both:
+      </p>
+      <ul>
+        <li><strong>By RPE:</strong> pick the reps and RPE you want, such as 3 sets of 5 at RPE 7. The weight comes from the estimated 1RM of your top set. After 100 kg × 5 at RPE 8, sets of 5 at RPE 7 work out at about {back!.weight.toFixed(1)} kg ({loadableDown(back!.weight, 2.5)} kg loadable), {back!.dropPct.toFixed(1)}% lighter.</li>
+        <li><strong>By a fixed drop:</strong> take 5%, 10% or 15% off the top set weight. This is simpler, but it does not account for how hard the top set was.</li>
+      </ul>
+      <p>
+        If the first backoff set feels harder than planned, take a little weight off. RPE ratings are
+        estimates, and fatigue from the top set adds up across sets.
+      </p>
     </section>
 
     <section aria-labelledby="accuracy-rpe-heading">

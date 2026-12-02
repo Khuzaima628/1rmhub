@@ -284,6 +284,23 @@ export function rpeFraction(reps, rpe) {
 }
 
 /**
+ * Backoff set after an RPE top set: the weight for `reps` at `rpe`, from the
+ * top set's estimated 1RM (Average Estimate) — the same method as the
+ * "plan your next set" tool — plus how far below the top set it is.
+ * Same unit in, same unit out. Returns null above the 12-rep limit.
+ */
+export function backoffSet(topWeight, topReps, topRpe, reps, rpe) {
+  const fraction = rpeFraction(reps, rpe);
+  if (fraction === null) return null;
+  const e1rm = estimateFromRpe(topWeight, topReps, topRpe).average;
+  const weight = e1rm * fraction;
+  return { weight, fraction, e1rm, dropPct: (1 - weight / topWeight) * 100 };
+}
+
+/** Common fixed-percentage backoffs: the top set weight minus 5%, 10% and 15%. */
+export const BACKOFF_DROPS = [5, 10, 15];
+
+/**
  * 2RM–10RM estimates derived from an estimated 1RM via the Epley equation
  * solved backwards: w = 1RM ÷ (1 + r/30). Clearly labelled estimates.
  */

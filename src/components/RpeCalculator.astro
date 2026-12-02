@@ -58,12 +58,35 @@ const rpeLabel = (r: number) => `RPE ${r} — ${10 - r} rep${10 - r === 1 ? '' :
       <div class="actions"><button type="submit" class="btn">Calculate weight</button></div>
     </form>
     <div id="rpe-plan-result" aria-live="polite"></div>
+
+    <h3>Backoff sets</h3>
+    <p class="hint">Lighter sets after your top set, worked out from the same estimated 1RM.</p>
+    <form id="rpe-back-form" class="tool" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="rpe-back-sets">Sets</label>
+          <input id="rpe-back-sets" type="number" inputmode="numeric" min="1" max="10" step="1" value="3" />
+        </div>
+        <div class="field">
+          <label for="rpe-back-reps">Reps</label>
+          <input id="rpe-back-reps" type="number" inputmode="numeric" min="1" max={MAX_REPS} step="1" value="5" />
+        </div>
+        <div class="field">
+          <label for="rpe-back-rpe">RPE</label>
+          <select id="rpe-back-rpe">
+            {RPE_VALUES.map((r) => <option value={r} selected={r === 7}>{rpeLabel(r)}</option>)}
+          </select>
+        </div>
+      </div>
+      <div class="actions"><button type="submit" class="btn">Calculate backoff sets</button></div>
+    </form>
+    <div id="rpe-back-result" aria-live="polite"></div>
   </div>
 </section>
 
 <script>
   import {
-    validateRpeInput, estimateFromRpe, rpeFraction, confidenceNote, toKg, fromKg, loadableDown, loadStep, MAX_REPS,
+    validateRpeInput, estimateFromRpe, rpeFraction, backoffSet, BACKOFF_DROPS, confidenceNote, toKg, fromKg, loadableDown, loadStep, MAX_REPS,
   } from '../lib/onerepmax.js';
   import { f1, f2, num, esc, bindUnitToggle, convertInput, scrollToEl, showFieldError, clearFieldError, createFormError } from '../scripts/dom.js';
 
@@ -76,6 +99,9 @@ const rpeLabel = (r: number) => `RPE ${r} — ${10 - r} rep${10 - r === 1 ? '' :
     const planForm = $<HTMLFormElement>('rpe-plan-form'), planReps = $('rpe-plan-reps');
     const planRpe = $<HTMLSelectElement>('rpe-plan-rpe'), planOut = $('rpe-plan-result');
     let e1rmKg: number | null = null;
+    let top: { kg: number; reps: number; rpe: number } | null = null;
+    const backForm = $<HTMLFormElement>('rpe-back-form'), backSets = $('rpe-back-sets'), backReps = $('rpe-back-reps');
+    const backRpe = $<HTMLSelectElement>('rpe-back-rpe'), backOut = $('rpe-back-result');
 
     const toggle = bindUnitToggle(root.querySelector('#rpe-form [data-unit-toggle]')!, (next: string, prev: string) => {
       convertInput(weightEl, prev, next);
@@ -93,12 +119,14 @@ const rpeLabel = (r: number) => `RPE ${r} — ${10 - r} rep${10 - r === 1 ? '' :
         resultsEl.hidden = true;
         statusEl.textContent = '';
         e1rmKg = null;
+        top = null;
         return;
       }
       errorEl.hidden = true;
       const u = unit(), o = other();
       const est = estimateFromRpe(toKg(v.weight, u), v.reps, v.rpe);
       e1rmKg = est.average;
+      top = { kg: toKg(v.weight, u), reps: v.reps, rpe: v.rpe };
       statusEl.textContent = `Estimated one rep max: ${f1(fromKg(est.average, u))} ${u}.`;
       const rows = est.rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>
         <td class="num">${f2(fromKg(r.value, u))} ${u}</td><td class="num">${f2(fromKg(r.value, o))} ${o}</td></tr>`).join('');
@@ -119,6 +147,7 @@ const rpeLabel = (r: number) => `RPE ${r} — ${10 - r} rep${10 - r === 1 ? '' :
         </table></div>`;
       resultsEl.hidden = false;
       plan();
+      backoff();
       if (scroll) scrollToEl(resultsEl);
     }
 
@@ -149,7 +178,40 @@ const rpeLabel = (r: number) => `RPE ${r} — ${10 - r} rep${10 - r === 1 ? '' :
           Start here and adjust by how the first set actually feels.</p></div>`;
     }
 
+    const backError = createFormError(backForm);
+
+    function backoff(focus = false) {
+      clearFieldError(backError, [backSets, backReps]);
+      if (top === null) return;
+      const fail = (message: string, el: HTMLInputElement) => {
+        backOut.innerHTML = '';
+        showFieldError(backError, message, el, { focus });
+      };
+      const sets = Number(backSets.value), reps = Number(backReps.value), rpe = Number(backRpe.value);
+      if (!Number.isInteger(sets) || sets < 1 || sets > 10) return fail('Sets must be a whole number from 1 to 10.', backSets);
+      if (!Number.isInteger(reps) || reps < 1 || reps > MAX_REPS) return fail(`Reps must be a whole number from 1 to ${MAX_REPS}.`, backReps);
+      const b = backoffSet(top.kg, top.reps, top.rpe, reps, rpe);
+      if (b === null) return fail(`${reps} reps at RPE ${rpe} is more than ${MAX_REPS} reps to failure. Pick fewer reps or a higher RPE.`, backReps);
+      const u = unit(), step = loadStep(u);
+      const raw = fromKg(b.weight, u), topW = fromKg(top.kg, u);
+      const drop = b.dropPct >= 0 ? `${b.dropPct.toFixed(1)}% below` : `${(-b.dropPct).toFixed(1)}% above`;
+      const rows = BACKOFF_DROPS.map((d) => {
+        const w = topW * (1 - d / 100);
+        return `<tr><th scope="row">−${d}%</th><td class="num">${f1(w)} ${u}</td><td class="num">${esc(num(loadableDown(w, step)))} ${u}</td></tr>`;
+      }).join('');
+      backOut.innerHTML = `<div class="result-box">
+        <p><strong>${sets} × ${reps} at RPE ${rpe}: ${f1(raw)} ${u}</strong> (loadable <strong>${esc(num(loadableDown(raw, step)))} ${u}</strong>),
+          ${drop} your top set of ${esc(num(topW))} ${u}.</p>
+        <div class="table-wrap"><table>
+          <caption>Or a fixed drop from your top set (${esc(num(topW))} ${u})</caption>
+          <thead><tr><th scope="col">Drop</th><th scope="col" class="num">Exact</th><th scope="col" class="num">Loadable</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <p class="disclaimer">Loadable weights are rounded down to the nearest ${num(step)} ${u}. If the first backoff set feels harder than the RPE you chose, take a little weight off.</p></div>`;
+    }
+
     form.addEventListener('submit', (e) => { e.preventDefault(); calculate(true); });
+    backForm.addEventListener('submit', (e) => { e.preventDefault(); backoff(true); });
+    backRpe.addEventListener('change', () => backoff());
     planForm.addEventListener('submit', (e) => { e.preventDefault(); plan(true); });
     planRpe.addEventListener('change', plan);
     // Update as target reps are typed; an empty box mid-edit waits for a value
