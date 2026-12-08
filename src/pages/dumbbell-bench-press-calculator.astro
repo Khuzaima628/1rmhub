@@ -8,6 +8,13 @@ const exKg = estimateAll(24, 8);
 const chartWeights = [30, 40, 50, 60, 70, 80, 90, 100];
 const chartReps = [5, 8, 10, 12];
 const chartRows = chartWeights.map((weight) => ({ weight, cells: chartReps.map((r) => estimateAll(weight, r).average) }));
+// Saeterbakken et al. 2011 (J Sports Sci 29(5):533–538): dumbbell 1RM 17% below barbell.
+// That is the PAIR: read per dumbbell, the pair would be 1.66× the barbell,
+// contradicting the study's finding that dumbbells were lower.
+const PAIR = 0.83;
+const PER_DB = PAIR / 2;
+const pct = (f: number) => String(Math.round(f * 1000) / 10);
+const convRows = [135, 185, 225, 275, 315];
 ---
 <ExerciseLayout
   title="Dumbbell Bench Press Calculator: One Rep Max per Dumbbell"
@@ -64,10 +71,27 @@ const chartRows = chartWeights.map((weight) => ({ weight, cells: chartReps.map((
 
   <section aria-labelledby="db-barbell-heading">
     <h2 id="db-barbell-heading">Can I convert my dumbbell bench to a barbell bench?</h2>
+    <p class="answer">
+      Only roughly. In a study of 12 trained men, the dumbbell 1RM was 17% lower than the barbell
+      bench press 1RM (Saeterbakken et al., 2011). That is the two dumbbells together, so each
+      dumbbell was about {pct(PER_DB)}% of the barbell max.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>Rough dumbbell equivalent of a barbell bench 1RM (Saeterbakken et al., 2011 average)</caption>
+        <thead><tr><th scope="col">Barbell 1RM</th><th scope="col" class="num">Both dumbbells</th><th scope="col" class="num">Each dumbbell</th></tr></thead>
+        <tbody>
+          {convRows.map((b) => (
+            <tr><th scope="row">{b} lb</th><td class="num">{Math.round(b * PAIR)} lb</td><td class="num">{Math.round(b * PER_DB)} lb</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
     <p>
-      Not reliably. In a study of 12 trained men, the dumbbell chest press 1RM was lower than the
-      barbell bench press 1RM (Saeterbakken et al., 2011), but one small study can&rsquo;t give a
-      conversion that fits everyone, and the gap likely depends on how much you train with dumbbells. If you want a barbell max, estimate it from a barbell set with the
+      Going the other way, divide the pair by {PAIR}: 2 × 70 lb dumbbells is about
+      {' '}{Math.round(140 / PAIR)} lb on the barbell. Treat these as a starting point only. The
+      figure is an average from one small study of men, and the gap depends a lot on how much you
+      train with dumbbells. For a real barbell max, estimate it from a barbell set with the
       {' '}<a href="/bench-press-calculator/">bench press calculator</a>.
     </p>
   </section>

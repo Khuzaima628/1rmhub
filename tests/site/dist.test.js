@@ -486,3 +486,10 @@ describe('kg to lb chart page', () => {
     expect(html).toMatch(/<th scope="row"[^>]*>405 lb<\/th><td class="num"[^>]*>183\.7 kg<\/td>/);
   });
 });
+
+describe('Dumbbell bench page', () => {
+  it('converts with the study ratio (pair 83% of barbell, each 41.5%)', () => {
+    const html = readFileSync(join(DIST, 'dumbbell-bench-press-calculator', 'index.html'), 'utf8');
+    expect(html).toMatch(/<th scope="row"[^>]*>225 lb<\/th><td class="num"[^>]*>187 lb<\/td><td class="num"[^>]*>93 lb<\/td>/);
+  });
+});
