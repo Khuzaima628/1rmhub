@@ -439,3 +439,17 @@ describe('Rep max calculator page', () => {
     expect(html).toContain('data-rep-max-calculator');
   });
 });
+
+describe('DOTS percentile table', () => {
+  it('shows men and women scores for 25% to 99%, rising down the table', () => {
+    const html = readFileSync(join(DIST, 'dots-calculator', 'index.html'), 'utf8');
+    const table = html.slice(html.indexOf('DOTS score percentiles of raw competitive powerlifters'));
+    const body = table.slice(0, table.indexOf('</table>'));
+    const rows = [...body.matchAll(/<th scope="row"[^>]*>(\d+)% of lifters<\/th><td class="num"[^>]*>(\d+)<\/td><td class="num"[^>]*>(\d+)<\/td>/g)];
+    expect(rows.map((m) => Number(m[1]))).toEqual([25, 50, 75, 90, 95, 99]);
+    for (let i = 1; i < rows.length; i++) {
+      expect(Number(rows[i][2])).toBeGreaterThan(Number(rows[i - 1][2]));
+      expect(Number(rows[i][3])).toBeGreaterThan(Number(rows[i - 1][3]));
+    }
+  });
+});

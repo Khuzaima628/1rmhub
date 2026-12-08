@@ -4,6 +4,8 @@ import DotsCalculator from '../components/DotsCalculator.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import SourceList from '../components/SourceList.astro';
 import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import dotsData from '../data/opl-dots.json';
 import { DOTS_COEFFICIENTS, DOTS_BODYWEIGHT_RANGE, dotsScore } from '../lib/dots.js';
 import { WILKS_COEFFICIENTS, WILKS_BODYWEIGHT_RANGE, IPF_GL_PARAMETERS, wilksScore, ipfGlScore } from '../lib/points.js';
 import { webAppNode, webPageNode } from '../lib/schema';
@@ -30,10 +32,15 @@ const examples = [
   gl: ipfGlScore(e.total, e.bw, e.sex, 'classic').score as number,
 }));
 const fmt = (c: number) => String(c);
+// DOTS percentiles from OpenPowerlifting (built by scripts/opl-percentiles.mjs).
+const dotsPcts = [25, 50, 75, 90, 95, 99];
+const dotsAt = (sex: 'M' | 'F', p: number) => Math.round(dotsData.groups[sex].dots[p - 1]);
+const dotsLifters = (dotsData.groups.M.count + dotsData.groups.F.count).toLocaleString('en-US');
+const dotsExport = formatDate(dotsData.exportDate);
 const jsonLd = [
   webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
   webAppNode({ site, url, name: '1RMHub DOTS Calculator', description,
-    features: ['DOTS score for men and women', 'Wilks score', 'IPF GL points (classic and equipped)', 'Total from squat, bench and deadlift', 'kg and lb'] }),
+    features: ['DOTS score for men and women', 'DOTS percentiles from OpenPowerlifting results', 'Wilks score', 'IPF GL points (classic and equipped)', 'Total from squat, bench and deadlift', 'kg and lb'] }),
 ];
 ---
 <BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'DOTS Calculator', href: path }]} jsonLd={jsonLd}>
@@ -169,6 +176,40 @@ const jsonLd = [
       </div>
     </section>
 
+    <section aria-labelledby="good-dots-heading">
+      <h2 id="good-dots-heading">What is a good DOTS score? Percentiles from real meets</h2>
+      <p class="answer">
+        Among raw powerlifters who have competed, a DOTS of about {dotsAt('M', 50)} is the median for
+        men and about {dotsAt('F', 50)} for women. A score near {dotsAt('M', 90)} (men) or
+        {dotsAt('F', 90)} (women) is better than 9 in 10 of them.
+      </p>
+      <p>
+        These numbers are not an official scale. They come from {dotsLifters} lifters in the public
+        OpenPowerlifting database (export {dotsExport}): raw full-power meets with a valid result, and
+        one entry per lifter, their best DOTS score. Everyone here trained for and entered a meet, so
+        a score that ranks low in this table can still be strong compared with gym-goers in general.
+      </p>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>DOTS score percentiles of raw competitive powerlifters (OpenPowerlifting)</caption>
+          <thead><tr><th scope="col">Better than</th><th scope="col" class="num">Men</th><th scope="col" class="num">Women</th></tr></thead>
+          <tbody>
+            {dotsPcts.map((p) => (
+              <tr><th scope="row">{p}% of lifters</th><td class="num">{dotsAt('M', p)}</td><td class="num">{dotsAt('F', p)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">Men: {dotsData.groups.M.count.toLocaleString('en-US')} lifters. Women: {dotsData.groups.F.count.toLocaleString('en-US')} lifters. Scores rounded to whole points.</p>
+      </PrintChart>
+      <p>
+        To find where you stand, enter your best meet total and bodyweight in the calculator above,
+        then find the row nearest your score. To rank a single lift against your weight class instead,
+        use the <a href="/strength-percentile-calculator/">strength percentile calculator</a>.
+      </p>
+    </section>
+
     <section aria-labelledby="use-dots-heading">
       <h2 id="use-dots-heading">Using your score</h2>
       <ul>
@@ -183,10 +224,11 @@ const jsonLd = [
       <h2 id="dots-faq-heading">DOTS score: common questions</h2>
       <h3>What is a good DOTS score?</h3>
       <p>
-        There is no official scale of &ldquo;good&rdquo; scores. The best guide is to compare your
-        score with results from the federation and division you compete in, or with your own past
-        scores. The formula&rsquo;s author scaled DOTS so that typical scores are close to Wilks
-        scores, so the two are roughly comparable in size — but never mix them in one ranking.
+        There is no official scale, but real results give a guide: among raw competitive lifters the
+        median DOTS is about {dotsAt('M', 50)} for men and {dotsAt('F', 50)} for women, and the top
+        10% start near {dotsAt('M', 90)} and {dotsAt('F', 90)} (see the <a href="#good-dots-heading">percentile table</a>).
+        The formula&rsquo;s author scaled DOTS so that typical scores are close to Wilks scores, so the
+        two are roughly comparable in size — but never mix them in one ranking.
       </p>
       <h3>Can I enter my lifts in pounds?</h3>
       <p>
@@ -204,5 +246,5 @@ const jsonLd = [
   <AdSlot />
 
   <RelatedLinks items={[LINKS.strength, LINKS.sinclair, LINKS.home, LINKS.squat]} />
-  <SourceList ids={['konertz', 'bvdkdots', 'ipfgl', 'oplwilks']} />
+  <SourceList ids={['konertz', 'bvdkdots', 'ipfgl', 'oplwilks', 'opldata']} />
 </BaseLayout>

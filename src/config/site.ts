@@ -30,7 +30,7 @@ export const SITE = {
  * its sitemap <lastmod> (astro.config.mjs) all read from reviewedFor().
  */
 const PAGE_REVIEWED: Record<string, string> = {
-  '/dots-calculator/': '2026-11-19',
+  '/dots-calculator/': '2026-12-08',
   '/bench-press-calculator/': '2026-11-19',
   '/overhead-press-calculator/': '2026-12-08',
   '/barbell-row-calculator/': '2026-11-19',
@@ -40,7 +40,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/front-squat-calculator/': '2026-11-19',
   '/incline-bench-press-calculator/': '2026-11-19',
   '/hip-thrust-calculator/': '2026-11-19',
-  '/strength-percentile-calculator/': '2026-11-23',
+  '/strength-percentile-calculator/': '2026-12-08',
   '/deadlift-calculator/': '2026-11-25',
   '/squat-calculator/': '2026-11-28',
   '/': '2026-11-25',
