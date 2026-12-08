@@ -57,6 +57,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/plate-calculator/': '2026-11-25',
   '/smolov-calculator/': '2026-11-25',
   '/rep-max-calculator/': '2026-12-01',
+  '/meet-attempt-calculator/': '2026-12-08',
 };
 
 /** Last-reviewed date (YYYY-MM-DD) for a page path such as '/dots-calculator/'. */
@@ -144,6 +145,7 @@ export const FOOTER_GROUPS = [
       { href: '/deadlift-standards/', label: 'Deadlift Standards' },
       { href: '/smolov-calculator/', label: 'Smolov Calculator' },
       { href: '/rep-max-calculator/', label: 'Rep Max Calculator' },
+      { href: '/meet-attempt-calculator/', label: 'Meet Attempt Calculator' },
     ],
   },
   {

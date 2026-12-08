@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AttemptCalculator from '../components/AttemptCalculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { meetAttempts } from '../lib/attempts.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Meet Attempt Calculator: Powerlifting Opener and Attempts';
+const description =
+  'Plan your powerlifting meet attempts: enter your expected third attempt and get an opener and second attempt based on what elite classic lifters choose.';
+const path = '/meet-attempt-calculator/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+// Every number on this page comes from the same tested code as the calculator.
+const kgGoals = [100, 140, 180, 220, 260, 300];
+const lbGoals = [225, 315, 405, 495, 585];
+const ex = meetAttempts(200, 2.5)!;
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub Meet Attempt Calculator', description,
+    features: ['Opener and second attempt from an expected third attempt', 'kg and lb, loadable steps', 'Based on attempts of elite classic powerlifters'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Meet Attempt Calculator', href: path }]} jsonLd={jsonLd}>
+  <h1>Meet Attempt Calculator</h1>
+  <p class="lead">
+    Choose your opener and second attempt for a powerlifting meet. Enter the weight you expect to
+    make on your third attempt, and the calculator spaces your three attempts the way elite classic
+    lifters typically do.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <AttemptCalculator />
+
+  <div class="prose">
+    <section aria-labelledby="att-what-heading">
+      <h2 id="att-what-heading">How to pick a powerlifting opener</h2>
+      <p class="answer">
+        A common choice is an opener of about 91% of the weight you expect to make on your third
+        attempt, a second attempt about 5% heavier than the opener, and a third about 3% above that.
+        For a 200 kg third attempt, that means opening at {ex.attempts[0].weight} kg and taking
+        {' '}{ex.attempts[1].weight} kg second.
+      </p>
+      <p>
+        These numbers come from a 2021 study of 109 lifters (66 men and 43 women) who made all nine
+        attempts at the IPF Classic World Championships between 2012 and 2019 (Travis, Zourdos and
+        Bazyler). They describe what successful elite lifters actually did; they are not a rule
+        from the federation.
+      </p>
+    </section>
+
+    <section aria-labelledby="att-how-heading">
+      <h2 id="att-how-heading">How the calculator works</h2>
+      <ol>
+        <li><strong>Third attempt:</strong> the weight you enter, rounded down to a loadable weight (2.5 kg or 5 lb steps).</li>
+        <li><strong>Opener:</strong> 91% of your expected third attempt, rounded down, so it stays a weight you can make on a bad day.</li>
+        <li><strong>Second attempt:</strong> about 5% above the opener, rounded to the nearest loadable weight.</li>
+      </ol>
+      <p>
+        The study&rsquo;s averages don&rsquo;t multiply out exactly (91% plus 5% plus 3% lands at about
+        98%, not 100%), so the calculator fixes the opener and the second attempt and lets your third be
+        the goal you entered. The jump from second to third is then usually 4–5%, a little bigger than
+        the study&rsquo;s average.
+      </p>
+    </section>
+
+    <section aria-labelledby="att-chart-heading">
+      <h2 id="att-chart-heading">Meet attempt chart</h2>
+      <p>Find your expected third attempt to see the matching opener and second attempt.</p>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Powerlifting attempts by expected third attempt (kg)</caption>
+          <thead><tr><th scope="col">3rd attempt</th><th scope="col" class="num">Opener</th><th scope="col" class="num">2nd attempt</th></tr></thead>
+          <tbody>
+            {kgGoals.map((g) => { const p = meetAttempts(g, 2.5)!; return (
+              <tr><th scope="row">{g} kg</th><td class="num">{p.attempts[0].weight} kg</td><td class="num">{p.attempts[1].weight} kg</td></tr>
+            ); })}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Powerlifting attempts by expected third attempt (lb)</caption>
+          <thead><tr><th scope="col">3rd attempt</th><th scope="col" class="num">Opener</th><th scope="col" class="num">2nd attempt</th></tr></thead>
+          <tbody>
+            {lbGoals.map((g) => { const p = meetAttempts(g, 5)!; return (
+              <tr><th scope="row">{g} lb</th><td class="num">{p.attempts[0].weight} lb</td><td class="num">{p.attempts[1].weight} lb</td></tr>
+            ); })}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">Opener 91% of the third, rounded down; second about 5% above the opener (Travis et al., 2021).</p>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="att-faq-heading">
+      <h2 id="att-faq-heading">Meet attempts: common questions</h2>
+      <h3>What percentage of my max should I open with?</h3>
+      <p>
+        Elite classic lifters in the study opened at about 91% of their third attempt on average. If
+        your third attempt is close to your best lift, that is roughly 90% of your max.
+      </p>
+      <h3>Do men and women choose attempts differently?</h3>
+      <p>
+        A little. In the study, men opened heavier relative to their third attempt on the bench press
+        and deadlift, while women made bigger jumps between attempts on the bench press, and from
+        second to third on the deadlift.
+      </p>
+      <h3>What should I enter as my expected third attempt?</h3>
+      <p>
+        A weight you are confident you can make on the day, not a best-case lift. If you only know a
+        gym set, estimate your max with the <a href="/">1RM calculator</a> or, if you stopped short of
+        failure, the <a href="/rpe-calculator/">RPE calculator</a>.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.warmup, LINKS.plates, LINKS.dots, LINKS.weightClasses]} />
+  <SourceList ids={['travis2021']} />
+</BaseLayout>

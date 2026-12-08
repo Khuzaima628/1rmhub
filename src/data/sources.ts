@@ -76,6 +76,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Bundesverband Deutscher Kraftdreikämpfer (BVDK). (2019). DOTS Punkte für Mannschaftswettkämpfe ab 2020 [DOTS points for team competitions from 2020]. Archived copy.',
     url: 'https://web.archive.org/web/20191112082015/https://bvdk.de/dots-punkte-f%C3%BCr-mannschaftswettk%C3%A4mpfe-ab-2020',
   },
+  travis2021: {
+    id: 'travis2021',
+    text: 'Travis, S. K., Zourdos, M. C., & Bazyler, C. D. (2021). Weight selection attempts of elite classic powerlifters. Perceptual and Motor Skills, 128(1), 507–521.',
+    url: 'https://doi.org/10.1177/0031512520967608',
+  },
   ipfgl: {
     id: 'ipfgl',
     text: 'International Powerlifting Federation (IPF). (2020). The IPF GL coefficients for relative scoring (Table 1: parameters of the equation).',

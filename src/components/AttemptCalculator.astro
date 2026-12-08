@@ -1,0 +1,67 @@
+---
+// Meet attempt calculator: expected third attempt in, three attempts out.
+// Math: meetAttempts in src/lib/attempts.js (tested; Travis, Zourdos & Bazyler 2021).
+---
+<section class="card calculator" aria-labelledby="attempt-heading" data-attempt-calculator>
+  <h2 id="attempt-heading">Meet attempt calculator</h2>
+  <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The attempt table below works without it.</p></noscript>
+  <p class="hint">Enter the weight you realistically expect to make on your third attempt, for one lift.</p>
+  <form id="att-form" novalidate>
+    <div class="field-row two">
+      <div class="field">
+        <label for="att-goal">Expected third attempt</label>
+        <input id="att-goal" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 200" autocomplete="off" aria-describedby="att-error" />
+      </div>
+      <div class="field">
+        <label for="att-unit">Unit</label>
+        <select id="att-unit">
+          <option value="kg">kg (2.5 kg steps)</option>
+          <option value="lb">lb (5 lb steps)</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Plan my attempts</button></div>
+    <p class="error" id="att-error" role="alert" hidden></p>
+  </form>
+  <div id="att-result" aria-live="polite"></div>
+</section>
+
+<script>
+  import { meetAttempts } from '../lib/attempts.js';
+  import { loadStep } from '../lib/onerepmax.js';
+  import { esc, num, showFieldError, clearFieldError, scrollToEl } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-attempt-calculator]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('#att-form')!;
+    const goalEl = root.querySelector<HTMLInputElement>('#att-goal')!;
+    const unitEl = root.querySelector<HTMLSelectElement>('#att-unit')!;
+    const errorEl = root.querySelector<HTMLElement>('#att-error')!;
+    const out = root.querySelector<HTMLElement>('#att-result')!;
+    const names = ['Opener (1st)', '2nd attempt', '3rd attempt'];
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFieldError(errorEl, [goalEl]);
+      out.innerHTML = '';
+      const unit = unitEl.value === 'lb' ? 'lb' : 'kg';
+      const step = loadStep(unit);
+      const goal = Number(goalEl.value);
+      const plan = goalEl.value.trim() === '' ? null : meetAttempts(goal, step);
+      if (!plan) return showFieldError(errorEl, `Enter an expected third attempt of at least ${3 * step} ${unit}.`, goalEl);
+
+      const body = plan.attempts.map((a, i) => `<tr${i === 0 ? ' class="primary-row"' : ''}><th scope="row">${names[i]}</th>
+        <td class="num"><strong>${esc(num(a.weight))} ${unit}</strong></td><td class="num">${esc(num(a.pctOfThird, 1))}%</td>
+        <td class="num">${i === 0 ? '—' : `+${esc(num(plan.jumps[i - 1], 1))}%`}</td></tr>`).join('');
+
+      out.innerHTML = `<div class="result-box">
+        <p class="plate-load"><strong>Opener: ${esc(num(plan.attempts[0].weight))} ${unit}</strong></p>
+        <div class="table-wrap"><table>
+          <caption>Your attempts for an expected third of ${esc(num(goal))} ${unit}</caption>
+          <thead><tr><th scope="col">Attempt</th><th scope="col" class="num">Weight</th><th scope="col" class="num">% of 3rd</th><th scope="col" class="num">Jump</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+        <p class="disclaimer">Opener about 91% of the third attempt and a second about 5% above the opener, rounded to loadable weights, following the typical choices of elite classic lifters (Travis et al., 2021). Adjust on the day: if the opener moves slowly, make a smaller jump.</p></div>`;
+      scrollToEl(out);
+    });
+  }
+</script>
