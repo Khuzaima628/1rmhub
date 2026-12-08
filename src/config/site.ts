@@ -32,10 +32,10 @@ export const SITE = {
 const PAGE_REVIEWED: Record<string, string> = {
   '/dots-calculator/': '2026-11-19',
   '/bench-press-calculator/': '2026-11-19',
-  '/overhead-press-calculator/': '2026-11-19',
+  '/overhead-press-calculator/': '2026-12-08',
   '/barbell-row-calculator/': '2026-11-19',
   '/rpe-calculator/': '2026-12-02',
-  '/1rm-percentage-calculator/': '2026-11-25',
+  '/1rm-percentage-calculator/': '2026-12-08',
   '/warm-up-calculator/': '2026-11-20',
   '/front-squat-calculator/': '2026-11-19',
   '/incline-bench-press-calculator/': '2026-11-19',

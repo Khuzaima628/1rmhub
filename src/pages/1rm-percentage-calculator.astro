@@ -18,7 +18,8 @@ const path = '/1rm-percentage-calculator/';
 const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
 const url = `${site}${path}`;
 const repRows = [95, 90, 85, 80, 75, 70, 65, 60].map(repsAtPercent);
-const chartPcts = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
+const faqPcts = [80, 85, 90].map(repsAtPercent);
+const chartPcts =[100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
 const chartMaxes = [{ max: 100, unit: 'kg' }, { max: 150, unit: 'kg' }, { max: 225, unit: 'lb' }, { max: 315, unit: 'lb' }];
 const num = (v: number) => String(Math.round(v * 100) / 100);
 const jsonLd = [
@@ -128,6 +129,13 @@ const jsonLd = [
       <p>
         About a 10-rep max. Both the Epley and Brzycki formulas put 75% of your 1RM at 10 reps to
         failure, as the table above shows. To work it out for any weight, use the reps solver above.
+      </p>
+      <h3>How many reps can you do at 80%, 85% or 90% of your 1RM?</h3>
+      <p>
+        Roughly, to failure:
+        {faqPcts.map((r, i) => <>{i > 0 && (i === faqPcts.length - 1 ? ' and ' : ', ')}about {Math.round(r.epley) === Math.round(r.brzycki) ? Math.round(r.epley) : `${Math.round(r.epley)}–${Math.round(r.brzycki)}`} reps at {r.pct}%</>)}.
+        Where there is a range, the low number is the Epley formula and the high number is Brzycki. In a normal training set
+        you would stop a rep or two before failure, so plan for slightly fewer.
       </p>
       <h3>What percentage of my 1RM can I lift for 5 reps?</h3>
       <p>
