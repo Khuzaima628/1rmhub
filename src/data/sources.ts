@@ -81,6 +81,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Travis, S. K., Zourdos, M. C., & Bazyler, C. D. (2021). Weight selection attempts of elite classic powerlifters. Perceptual and Motor Skills, 128(1), 507–521.',
     url: 'https://doi.org/10.1177/0031512520967608',
   },
+  saeterbakken2011: {
+    id: 'saeterbakken2011',
+    text: 'Saeterbakken, A. H., van den Tillaar, R., & Fimland, M. S. (2011). A comparison of muscle activity and 1-RM strength of three chest-press exercises with different stability requirements. Journal of Sports Sciences, 29(5), 533–538.',
+    url: 'https://doi.org/10.1080/02640414.2010.543916',
+  },
   nistlb: {
     id: 'nistlb',
     text: 'National Institute of Standards and Technology (NIST). Special Publication 811, Guide for the Use of the International System of Units (SI), Appendix B: the avoirdupois pound is exactly 0.453 592 37 kg.',

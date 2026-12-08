@@ -55,7 +55,7 @@ export const EXERCISES: Exercise[] = [
     sources: ['meneses2013', 'reynolds'],
   },
   {
-    id: 'dumbbell-bench', label: 'Dumbbell Bench Press', weightLabel: 'Weight of one dumbbell',
+    id: 'dumbbell-bench', label: 'Dumbbell Bench Press', page: '/dumbbell-bench-press-calculator/', weightLabel: 'Weight of one dumbbell',
     note: 'We found no study testing these formulas against a measured dumbbell bench press max; they were tested on the barbell bench press. Enter the weight of one dumbbell, and the estimate is for one dumbbell too.',
     sources: [],
   },

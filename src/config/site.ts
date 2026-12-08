@@ -59,6 +59,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/rep-max-calculator/': '2026-12-01',
   '/meet-attempt-calculator/': '2026-12-08',
   '/kg-to-lb-chart/': '2026-12-08',
+  '/dumbbell-bench-press-calculator/': '2026-12-08',
 };
 
 /** Last-reviewed date (YYYY-MM-DD) for a page path such as '/dots-calculator/'. */
@@ -131,6 +132,7 @@ export const FOOTER_GROUPS = [
       { href: '/incline-bench-press-calculator/', label: 'Incline Bench Press Calculator' },
       { href: '/hip-thrust-calculator/', label: 'Hip Thrust Calculator' },
       { href: '/leg-press-calculator/', label: 'Leg Press Calculator' },
+      { href: '/dumbbell-bench-press-calculator/', label: 'Dumbbell Bench Press Calculator' },
       { href: '/1rm-percentage-calculator/', label: '1RM Percentage Calculator' },
       { href: '/plate-calculator/', label: 'Plate Calculator' },
       { href: '/warm-up-calculator/', label: 'Warm-up Calculator' },

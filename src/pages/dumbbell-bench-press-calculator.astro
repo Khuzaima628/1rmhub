@@ -1,0 +1,84 @@
+---
+import ExerciseLayout from '../layouts/ExerciseLayout.astro';
+import { LINKS } from '../data/links';
+import { estimateAll } from '../lib/onerepmax.js';
+// Every weight on this page is ONE dumbbell, in and out.
+const ex = estimateAll(50, 8);
+const exKg = estimateAll(24, 8);
+const chartWeights = [30, 40, 50, 60, 70, 80, 90, 100];
+const chartReps = [5, 8, 10, 12];
+const chartRows = chartWeights.map((weight) => ({ weight, cells: chartReps.map((r) => estimateAll(weight, r).average) }));
+---
+<ExerciseLayout
+  title="Dumbbell Bench Press Calculator: One Rep Max per Dumbbell"
+  description="Estimate your dumbbell bench press one rep max from a set of 1–12 reps. Enter the weight of one dumbbell; six formulas, the range and a dumbbell 1RM chart."
+  path="/dumbbell-bench-press-calculator/"
+  name="Dumbbell Bench Press Calculator"
+  h1="Dumbbell Bench Press One Rep Max (1RM) Calculator"
+  lead="Estimate the heaviest pair of dumbbells you could bench for one rep. Enter the weight of one dumbbell, and every result is for one dumbbell too."
+  exercise="dumbbell-bench"
+  lift="Dumbbell bench press"
+  example={{ weight: 50, reps: 8, unit: 'lb' }}
+  related={[LINKS.bench, LINKS.incline, LINKS.percent, LINKS.repMax]}
+  sources={['reynolds', 'whisenant2003', 'saeterbakken2011', 'epley', 'brzycki']}
+>
+  <section aria-labelledby="db-estimate-heading">
+    <h2 id="db-estimate-heading">How to estimate your dumbbell bench max</h2>
+    <p class="answer">
+      Bench a pair of dumbbells you can press for 5–10 clean reps, then enter the weight of one
+      dumbbell and your reps above. For example, 50 lb dumbbells for 8 reps estimate a one rep max of
+      about {ex.average.toFixed(0)} lb per dumbbell (range {ex.min.toFixed(0)}–{ex.max.toFixed(0)} lb).
+      In kilograms, 24 kg dumbbells for 8 reps estimate about {exKg.average.toFixed(1)} kg per dumbbell.
+    </p>
+    <p>
+      The six formulas were built and tested on barbell lifts, mostly the bench press. We found no
+      study testing them against a measured dumbbell bench max, so treat the result as a guide for
+      choosing training weights rather than an exact number.
+    </p>
+    <h3>Dumbbell bench press 1RM chart</h3>
+    <p>
+      Find the dumbbell weight you used and the reps you got. Each number is the Average Estimate of
+      the six formulas for one dumbbell, rounded to the nearest pound.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <caption>Estimated dumbbell bench press 1RM per dumbbell (Average Estimate, lb)</caption>
+        <thead><tr><th scope="col">Each dumbbell</th>{chartReps.map((r) => <th scope="col" class="num">{r} reps</th>)}</tr></thead>
+        <tbody>
+          {chartRows.map((row) => (
+            <tr><th scope="row">{row.weight} lb</th>{row.cells.map((v) => <td class="num">{v.toFixed(0)} lb</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="db-pair-heading">
+    <h2 id="db-pair-heading">One dumbbell or the pair?</h2>
+    <p>
+      Always enter one dumbbell. Gyms label dumbbells by the weight of each one, and programs
+      prescribe them the same way. If you prefer the total, double the result: an estimate of
+      {' '}{ex.average.toFixed(0)} lb per dumbbell is {(ex.average * 2).toFixed(0)} lb for the pair.
+    </p>
+  </section>
+
+  <section aria-labelledby="db-barbell-heading">
+    <h2 id="db-barbell-heading">Can I convert my dumbbell bench to a barbell bench?</h2>
+    <p>
+      Not reliably. In a study of 12 trained men, the dumbbell chest press 1RM was lower than the
+      barbell bench press 1RM (Saeterbakken et al., 2011), but one small study can&rsquo;t give a
+      conversion that fits everyone, and the gap likely depends on how much you train with dumbbells. If you want a barbell max, estimate it from a barbell set with the
+      {' '}<a href="/bench-press-calculator/">bench press calculator</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="db-tips-heading">
+    <h2 id="db-tips-heading">Getting a reliable dumbbell estimate</h2>
+    <ul>
+      <li><strong>Count only controlled reps:</strong> both dumbbells reach the same depth and lock out together.</li>
+      <li><strong>Getting them up counts:</strong> if you can&rsquo;t get heavy dumbbells into position safely, use a lighter pair for more reps, or ask for a hand-off.</li>
+      <li><strong>Same bench angle:</strong> a flat bench and an incline bench are different lifts, so compare like with like.</li>
+      <li><strong>Stay at 12 reps or fewer:</strong> above that the estimate gets much less reliable.</li>
+    </ul>
+  </section>
+</ExerciseLayout>
