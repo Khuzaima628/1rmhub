@@ -11,10 +11,14 @@
 // - ONE entry per lifter: their best competition total. Its bodyweight decides
 //   the IPF weight class, and its squat, bench and deadlift are used.
 // - For each sex x weight class x lift: the 1st..99th percentiles (kg, 0.5 kg).
+// - Also src/data/opl-dots.json: per sex, the 1st..99th percentiles of each
+//   lifter's best DOTS score (same filters), scored with our own dotsScore and
+//   checked against the export's Dots column.
 import { createReadStream, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { basename } from 'node:path';
 import { CLASSES, classFor } from '../src/lib/strength-percentile.js';
+import { dotsScore } from '../src/lib/dots.js';
 
 const file = process.argv[2];
 if (!file) {
@@ -47,6 +51,9 @@ function splitCsv(line) {
 }
 
 const best = new Map(); // key: sex|name -> { total, bw, s, b, d, date }
+const bestDots = new Map(); // key: sex|name -> best DOTS score
+let dotsChecked = 0;
+let dotsMaxDiff = 0;
 let header = null;
 let rows = 0;
 let kept = 0;
@@ -55,7 +62,7 @@ const rl = createInterface({ input: createReadStream(file, 'utf8'), crlfDelay: I
 for await (const line of rl) {
   if (!header) {
     header = Object.fromEntries(splitCsv(line).map((h, i) => [h, i]));
-    for (const col of ['Name', 'Sex', 'Event', 'Equipment', 'BodyweightKg', 'Best3SquatKg', 'Best3BenchKg', 'Best3DeadliftKg', 'TotalKg', 'Place', 'Date']) {
+    for (const col of ['Name', 'Sex', 'Event', 'Equipment', 'BodyweightKg', 'Best3SquatKg', 'Best3BenchKg', 'Best3DeadliftKg', 'TotalKg', 'Place', 'Date', 'Dots']) {
       if (!(col in header)) throw new Error(`Missing column ${col}`);
     }
     continue;
@@ -74,6 +81,10 @@ for await (const line of rl) {
   kept++;
   const key = `${sex}|${f[header.Name]}`;
   const date = f[header.Date];
+  const dots = dotsScore(total, bw, sex === 'M' ? 'male' : 'female').score;
+  const oplDots = Number(f[header.Dots]);
+  if (oplDots > 0) { dotsChecked++; dotsMaxDiff = Math.max(dotsMaxDiff, Math.abs(dots - oplDots)); }
+  if (!(bestDots.get(key) >= dots)) bestDots.set(key, dots);
   const prev = best.get(key);
   if (!prev || total > prev.total || (total === prev.total && date > prev.date)) {
     best.set(key, { sex, total, bw, s, b, d, date });
@@ -96,8 +107,8 @@ for (const e of best.values()) {
   }
 }
 
-/** 1st..99th percentiles with linear interpolation, rounded to 0.5 kg. */
-function percentiles(values) {
+/** 1st..99th percentiles with linear interpolation, rounded to 0.5 kg (or to `step`). */
+function percentiles(values, step = 0.5) {
   const v = values.slice().sort((a, b) => a - b);
   const out = [];
   for (let p = 1; p <= 99; p++) {
@@ -105,7 +116,7 @@ function percentiles(values) {
     const lo = Math.floor(pos);
     const hi = Math.ceil(pos);
     const x = v[lo] + (v[hi] - v[lo]) * (pos - lo);
-    out.push(Math.round(x * 2) / 2);
+    out.push(Math.round((Math.round(x / step) * step) * 10) / 10);
   }
   return out;
 }
@@ -121,6 +132,14 @@ for (const sex of ['M', 'F']) {
 }
 
 writeFileSync(new URL('../src/data/opl-percentiles.json', import.meta.url), JSON.stringify(data) + '\n');
+const dotsBySex = { M: [], F: [] };
+for (const [key, v] of bestDots) dotsBySex[key[0]].push(v);
+const dotsData = { source: 'OpenPowerlifting', exportDate: dateMatch[1], groups: {} };
+for (const sex of ['M', 'F']) {
+  dotsData.groups[sex] = { count: dotsBySex[sex].length, dots: percentiles(dotsBySex[sex], 0.1) };
+}
+writeFileSync(new URL('../src/data/opl-dots.json', import.meta.url), JSON.stringify(dotsData) + '\n');
+console.log(`DOTS checked against the export: ${dotsChecked} entries, largest difference ${dotsMaxDiff.toFixed(3)}.`);
 console.log(`Rows read: ${rows}. Valid raw SBD entries: ${kept}. Lifters: ${best.size}.`);
 for (const sex of ['M', 'F']) {
   console.log(sex, Object.entries(data.groups[sex]).map(([c, g]) => `${c}:${g.count}`).join(' '));
