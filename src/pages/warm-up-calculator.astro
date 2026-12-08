@@ -18,6 +18,12 @@ const path = '/warm-up-calculator/';
 const exampleRest = ['1 min', '1 min', '2 min', '2–4 min', '—'];
 const exampleSets = warmupSets({ topWeight: 225, topReps: 5, startWeight: 45, percents: [50, 70, 85], repsPerSet: [8, 5, 3, 1] })
   .map((set, i) => ({ ...set, weight: loadableDown(set.weight, loadStep('lb')), rest: exampleRest[i] }));
+// FAQ examples in kg, from the same default ramp (20 kg bar, 2.5 kg steps).
+const kgRamp = (topWeight: number, topReps: number) =>
+  warmupSets({ topWeight, topReps, startWeight: 20, percents: [50, 70, 85], repsPerSet: [8, 5, 3, 1] })
+    .map((set) => ({ ...set, weight: loadableDown(set.weight, loadStep('kg')) }));
+const kgSets = kgRamp(100, 5);
+const benchSets = kgRamp(60, 8);
 const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
 const url = `${site}${path}`;
 const jsonLd = [
@@ -103,6 +109,24 @@ const jsonLd = [
         Enough to reach your top set in jumps that all feel easy. The default here is four sets
         (the bar, then about 50%, 70% and 85% of your top set). Add a set or two for a very heavy top
         set, or remove one for a light day.
+      </p>
+      <h3>How do I calculate warm-up sets?</h3>
+      <p>
+        Multiply your top-set weight by each jump percentage and round down to a weight you can load.
+        For a 100 kg top set with the default jumps: {kgSets.slice(1, -1).map((s, i) => <>{i > 0 && ', '}{s.pct}% is {s.weight} kg</>)}.
+        Start with the empty bar and take fewer reps as the weight climbs.
+      </p>
+      <h3>What are good warm-up sets in kg?</h3>
+      <p>
+        With a 20 kg bar and a top set of 100 kg × 5, the default ramp is
+        {' '}{kgSets.slice(0, -1).map((s, i) => <>{i > 0 && ', '}{s.weight} kg × {s.reps}</>)}, then your
+        top set. Pick kg in the generator above to get any ramp in 2.5 kg steps.
+      </p>
+      <h3>How should I warm up for bench press?</h3>
+      <p>
+        The same way as other barbell lifts: the bar, then a few lighter sets climbing toward your
+        working weight. For a bench press top set of 60 kg × 8 the default ramp is
+        {' '}{benchSets.slice(0, -1).map((s, i) => <>{i > 0 && ', '}{s.weight} kg × {s.reps}</>)}.
       </p>
       <h3>Should warm-up sets be hard?</h3>
       <p>

@@ -36,7 +36,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/barbell-row-calculator/': '2026-11-19',
   '/rpe-calculator/': '2026-12-02',
   '/1rm-percentage-calculator/': '2026-12-08',
-  '/warm-up-calculator/': '2026-11-20',
+  '/warm-up-calculator/': '2026-12-08',
   '/front-squat-calculator/': '2026-11-19',
   '/incline-bench-press-calculator/': '2026-11-19',
   '/hip-thrust-calculator/': '2026-11-19',
