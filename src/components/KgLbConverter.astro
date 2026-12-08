@@ -1,0 +1,49 @@
+---
+// kg ↔ lb converter: type in either box and the other updates.
+// Math: toKg/fromKg in src/lib/onerepmax.js (tested).
+---
+<section class="card calculator" aria-labelledby="kglb-heading" data-kglb-converter>
+  <h2 id="kglb-heading">kg to lb converter</h2>
+  <noscript><p class="notice">This converter runs in your browser and needs JavaScript enabled. The charts below work without it.</p></noscript>
+  <form id="kglb-form" novalidate>
+    <div class="field-row two">
+      <div class="field">
+        <label for="kglb-kg">Kilograms (kg)</label>
+        <input id="kglb-kg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 100" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="kglb-lb">Pounds (lb)</label>
+        <input id="kglb-lb" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 220.5" autocomplete="off" />
+      </div>
+    </div>
+  </form>
+  <p class="hint" id="kglb-out" aria-live="polite">Type a weight in either box.</p>
+</section>
+
+<script>
+  import { toKg, fromKg } from '../lib/onerepmax.js';
+  import { num } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-kglb-converter]');
+  if (root) {
+    const kgEl = root.querySelector<HTMLInputElement>('#kglb-kg')!;
+    const lbEl = root.querySelector<HTMLInputElement>('#kglb-lb')!;
+    const out = root.querySelector<HTMLElement>('#kglb-out')!;
+    root.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault());
+
+    const update = (from: HTMLInputElement, to: HTMLInputElement, unit: 'kg' | 'lb') => {
+      const v = Number(from.value);
+      if (from.value.trim() === '' || !Number.isFinite(v) || v < 0) {
+        to.value = '';
+        out.textContent = from.value.trim() === '' ? 'Type a weight in either box.' : 'Enter a weight of 0 or more.';
+        return;
+      }
+      const kg = toKg(v, unit);
+      const lb = fromKg(kg, 'lb');
+      to.value = num(unit === 'kg' ? lb : kg, 2);
+      out.textContent = `${num(kg, 2)} kg = ${num(lb, 2)} lb`;
+    };
+    kgEl.addEventListener('input', () => update(kgEl, lbEl, 'kg'));
+    lbEl.addEventListener('input', () => update(lbEl, kgEl, 'lb'));
+  }
+</script>

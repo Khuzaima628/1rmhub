@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KgLbConverter from '../components/KgLbConverter.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { toKg, fromKg, KG_PLATES } from '../lib/onerepmax.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'kg to lb Chart for Powerlifting: Kilograms to Pounds';
+const description =
+  'Convert kg to lb and lb to kg for lifting: a powerlifting conversion chart from 20 to 400 kg, common pound weights in kg, and competition plates in pounds.';
+const path = '/kg-to-lb-chart/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+// Every number comes from the same tested conversion as the rest of the site.
+const one = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+const kgRows = Array.from({ length: 39 }, (_, i) => 20 + i * 10); // 20–400 kg
+const lbRows = [45, 95, 135, 185, 225, 275, 315, 365, 405, 455, 495, 545, 585, 635, 675, 725, 765, 815, 855, 905];
+const ex = { kg: 100, lb: fromKg(100, 'lb'), lb2: 225, kg2: toKg(225, 'lb') };
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub kg to lb Converter', description,
+    features: ['kg to lb and lb to kg converter', 'Powerlifting chart from 20 to 400 kg', 'Common pound weights in kg', 'Competition plates in pounds'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'kg to lb Chart', href: path }]} jsonLd={jsonLd}>
+  <h1>kg to lb Chart for Powerlifting</h1>
+  <p class="lead">
+    Convert kilograms to pounds and back for lifting: a converter, a kg to lb chart for meet and
+    training weights, and the pound weights lifters use most in kilograms.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <KgLbConverter />
+
+  <div class="prose">
+    <section aria-labelledby="kglb-how-heading">
+      <h2 id="kglb-how-heading">How to convert kg to lb</h2>
+      <p class="answer">
+        Multiply kilograms by 2.20462 to get pounds, or divide pounds by 2.20462 to get kilograms.
+        For example, {ex.kg} kg is {one(ex.lb)} lb, and {ex.lb2} lb is {one(ex.kg2)} kg.
+      </p>
+      <p>
+        The pound is defined as exactly 0.45359237 kg, so 1 kg is about 2.2046226 lb. The calculators
+        on this site use 2.20462, which gives the same answer to a tenth of a pound for any weight you
+        will lift.
+      </p>
+    </section>
+
+    <section aria-labelledby="kglb-chart-heading">
+      <h2 id="kglb-chart-heading">kg to lb chart</h2>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Kilograms to pounds, 20 to 400 kg</caption>
+          <thead><tr><th scope="col">kg</th><th scope="col" class="num">lb</th></tr></thead>
+          <tbody>
+            {kgRows.map((kg) => (<tr><th scope="row">{kg} kg</th><td class="num">{one(fromKg(kg, 'lb'))} lb</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">1 lb = 0.45359237 kg. Pounds rounded to 0.1 lb.</p>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="lbkg-chart-heading">
+      <h2 id="lbkg-chart-heading">lb to kg chart: common gym weights</h2>
+      <p>
+        These are the pound weights you see most in the gym: the 45 lb bar plus pairs of 45 lb plates
+        (135, 225, 315, 405 &hellip;) and the half-steps with a 25 lb plate in between.
+      </p>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Pounds to kilograms for common barbell weights</caption>
+          <thead><tr><th scope="col">lb</th><th scope="col" class="num">kg</th></tr></thead>
+          <tbody>
+            {lbRows.map((lb) => (<tr><th scope="row">{lb} lb</th><td class="num">{one(toKg(lb, 'lb'))} kg</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">Kilograms rounded to 0.1 kg.</p>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="plates-lb-heading">
+      <h2 id="plates-lb-heading">Competition plates and bar in pounds</h2>
+      <p>
+        Powerlifting meets load in kilograms. Under IPF rules the bar weighs 20 kg and each collar
+        2.5 kg, so the empty bar with collars is 25 kg ({one(fromKg(25, 'lb'))} lb).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Kilogram bar, collar and plates in pounds</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col" class="num">kg</th><th scope="col" class="num">lb</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bar</th><td class="num">20</td><td class="num">{one(fromKg(20, 'lb'))}</td></tr>
+            <tr><th scope="row">Collar (each)</th><td class="num">2.5</td><td class="num">{one(fromKg(2.5, 'lb'))}</td></tr>
+            {KG_PLATES.map((p) => (<tr><th scope="row">{p} kg plate</th><td class="num">{p}</td><td class="num">{one(fromKg(p, 'lb'))}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        To see which plates make a given weight, use the <a href="/plate-calculator/">plate calculator</a>,
+        which works in kg and lb.
+      </p>
+    </section>
+
+    <section aria-labelledby="kglb-faq-heading">
+      <h2 id="kglb-faq-heading">kg and lb: common questions</h2>
+      <h3>Is a 20 kg plate the same as a 45 lb plate?</h3>
+      <p>
+        No. A 20 kg plate is {one(fromKg(20, 'lb'))} lb, slightly lighter than 45 lb. The gap adds up:
+        a 45 lb bar with two 45 lb plates on each side is 225 lb ({one(toKg(225, 'lb'))} kg), while a
+        20 kg bar with two 20 kg plates on each side is 100 kg ({one(fromKg(100, 'lb'))} lb).
+      </p>
+      <h3>How much is 100 kg in pounds?</h3>
+      <p>{one(fromKg(100, 'lb'))} lb.</p>
+      <h3>How much is 225 lb in kg?</h3>
+      <p>{one(toKg(225, 'lb'))} kg.</p>
+      <h3>Should I train in kg or lb?</h3>
+      <p>
+        Whichever your gym&rsquo;s plates use. If you plan to compete, kilograms match the meet, and
+        every calculator on this site works in both.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.plates, LINKS.attempts, LINKS.weightClasses, LINKS.percent]} />
+  <SourceList ids={['nistlb', 'ipfequip']} />
+</BaseLayout>

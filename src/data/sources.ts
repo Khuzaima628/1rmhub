@@ -81,6 +81,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Travis, S. K., Zourdos, M. C., & Bazyler, C. D. (2021). Weight selection attempts of elite classic powerlifters. Perceptual and Motor Skills, 128(1), 507–521.',
     url: 'https://doi.org/10.1177/0031512520967608',
   },
+  nistlb: {
+    id: 'nistlb',
+    text: 'National Institute of Standards and Technology (NIST). Special Publication 811, Guide for the Use of the International System of Units (SI), Appendix B: the avoirdupois pound is exactly 0.453 592 37 kg.',
+    url: 'https://www.nist.gov/pml/special-publication-811',
+  },
   ipfgl: {
     id: 'ipfgl',
     text: 'International Powerlifting Federation (IPF). (2020). The IPF GL coefficients for relative scoring (Table 1: parameters of the equation).',

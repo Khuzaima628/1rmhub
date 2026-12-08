@@ -19,6 +19,7 @@ export const LINKS = {
   smolov: { href: '/smolov-calculator/', title: 'Smolov Calculator', text: 'Every weight for the Smolov squat base cycle, from your 1RM.' },
   repMax: { href: '/rep-max-calculator/', title: 'Rep Max Calculator', text: 'Your 2RM, 3RM, 5RM and 10RM from one set, with a rep max chart.' },
   attempts: { href: '/meet-attempt-calculator/', title: 'Meet Attempt Calculator', text: 'Plan your opener and second attempt from your expected third.' },
+  kgLb: { href: '/kg-to-lb-chart/', title: 'kg to lb Chart', text: 'Convert kg to lb and back, with a powerlifting chart and plates in pounds.' },
   percent: { href: '/1rm-percentage-calculator/', title: '1RM Percentage Calculator', text: 'Turn a known 1RM into working weights, e.g. 80% for sets of five.' },
   plates: { href: '/plate-calculator/', title: 'Plate Calculator', text: 'See which plates to load per side — never over your target.' },
   warmup: { href: '/warm-up-calculator/', title: 'Warm-up Calculator', text: 'Build a warm-up ramp to your top set, with loadable weights.' },

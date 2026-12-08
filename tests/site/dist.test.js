@@ -66,7 +66,7 @@ describe('every indexable page has complete, unique metadata', () => {
     expect(routes).toEqual([
       '/', '/1rm-percentage-calculator/', '/531-calculator/', '/about/', '/barbell-row-calculator/', '/bench-press-calculator/',
       '/contact/', '/deadlift-calculator/', '/disclaimer/', '/guides/', '/guides/1rm-formulas/',
-      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/',
+      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/',
     ].sort());
   });
 
@@ -475,5 +475,14 @@ describe('stylesheet', () => {
       .filter((f) => !/<link rel="stylesheet" href="\/_astro\/[^"]+\.css">/.test(readFileSync(f, 'utf8')))
       .map((f) => relative(DIST, f));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('kg to lb chart page', () => {
+  it('has the converter and correct chart values', () => {
+    const html = readFileSync(join(DIST, 'kg-to-lb-chart', 'index.html'), 'utf8');
+    expect(html).toContain('data-kglb-converter');
+    expect(html).toMatch(/<th scope="row"[^>]*>100 kg<\/th><td class="num"[^>]*>220\.5 lb<\/td>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>405 lb<\/th><td class="num"[^>]*>183\.7 kg<\/td>/);
   });
 });
