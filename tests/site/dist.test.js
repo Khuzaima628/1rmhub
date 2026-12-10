@@ -66,7 +66,7 @@ describe('every indexable page has complete, unique metadata', () => {
     expect(routes).toEqual([
       '/', '/1rm-percentage-calculator/', '/531-calculator/', '/about/', '/barbell-row-calculator/', '/bench-press-calculator/',
       '/contact/', '/deadlift-calculator/', '/disclaimer/', '/guides/', '/guides/1rm-formulas/',
-      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/',
+      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/', '/q-points-calculator/',
     ].sort());
   });
 
@@ -491,5 +491,13 @@ describe('Dumbbell bench page', () => {
   it('converts with the study ratio (pair 83% of barbell, each 41.5%)', () => {
     const html = readFileSync(join(DIST, 'dumbbell-bench-press-calculator', 'index.html'), 'utf8');
     expect(html).toMatch(/<th scope="row"[^>]*>225 lb<\/th><td class="num"[^>]*>187 lb<\/td><td class="num"[^>]*>93 lb<\/td>/);
+  });
+});
+
+describe('Q-points page', () => {
+  it("reproduces the paper's worked example (81 kg, 340 kg = 442.2)", () => {
+    const html = readFileSync(join(DIST, 'q-points-calculator', 'index.html'), 'utf8');
+    expect(html).toContain('data-sinclair-calculator');
+    expect(html).toMatch(/scores 442\.2 Q-points/);
   });
 });

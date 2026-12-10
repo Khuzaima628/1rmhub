@@ -45,7 +45,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/squat-calculator/': '2026-11-28',
   '/': '2026-11-25',
   '/calculators/': '2026-11-20',
-  '/sinclair-calculator/': '2026-11-17',
+  '/sinclair-calculator/': '2026-12-10',
   '/methodology/': '2026-11-17',
   '/powerlifting-weight-classes/': '2026-11-18',
   '/weighted-pull-up-calculator/': '2026-11-20',
@@ -60,6 +60,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/meet-attempt-calculator/': '2026-12-08',
   '/kg-to-lb-chart/': '2026-12-08',
   '/dumbbell-bench-press-calculator/': '2026-12-08',
+  '/q-points-calculator/': '2026-12-10',
 };
 
 /** Last-reviewed date (YYYY-MM-DD) for a page path such as '/dots-calculator/'. */
@@ -140,6 +141,7 @@ export const FOOTER_GROUPS = [
       { href: '/dots-calculator/', label: 'DOTS Calculator' },
       { href: '/strength-percentile-calculator/', label: 'Strength Percentile Calculator' },
       { href: '/sinclair-calculator/', label: 'Sinclair Calculator' },
+      { href: '/q-points-calculator/', label: 'Q-Points Calculator' },
       { href: '/powerlifting-weight-classes/', label: 'Powerlifting Weight Classes' },
       { href: '/weighted-pull-up-calculator/', label: 'Weighted Pull-Up Calculator' },
       { href: '/531-calculator/', label: '5/3/1 Calculator' },

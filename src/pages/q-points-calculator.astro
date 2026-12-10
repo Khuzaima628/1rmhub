@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SinclairCalculator from '../components/SinclairCalculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { QPOINTS_COEFFICIENTS, qpointsScore } from '../lib/qpoints.js';
+import { sinclairScore } from '../lib/sinclair.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Q-Points Calculator: Weightlifting Score by Bodyweight';
+const description =
+  'Q-points calculator for Olympic weightlifting: score your snatch and clean & jerk total for bodyweight (Huebner 2023), next to your Sinclair total.';
+const path = '/q-points-calculator/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+// Every number comes from the same tested functions the calculator uses.
+const M = QPOINTS_COEFFICIENTS.male;
+const F = QPOINTS_COEFFICIENTS.female;
+const ex = { bw: 81, total: 340, ...qpointsScore(340, 81, 'male') };
+const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+const compare = [
+  { sex: 'male' as const, bw: 61, total: 300 },
+  { sex: 'male' as const, bw: 89, total: 380 },
+  { sex: 'male' as const, bw: 109, total: 410 },
+  { sex: 'female' as const, bw: 49, total: 200 },
+  { sex: 'female' as const, bw: 71, total: 250 },
+  { sex: 'female' as const, bw: 87, total: 270 },
+].map((r) => ({ ...r, q: qpointsScore(r.total, r.bw, r.sex).score, s: sinclairScore(r.total, r.bw, r.sex).score }));
+const factorBws = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 130, 140, 150];
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub Q-Points Calculator', description,
+    features: ['Q-points for men and women', 'Sinclair total side by side', 'Total from snatch and clean & jerk', 'kg and lb'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Q-Points Calculator', href: path }]} jsonLd={jsonLd}>
+  <h1>Q-Points Calculator</h1>
+  <p class="lead">
+    Score an Olympic weightlifting total against bodyweight with Q-points, a newer alternative to
+    the Sinclair formula. Enter your snatch and clean &amp; jerk to see both.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <SinclairCalculator heading="Q-points and Sinclair calculator" />
+
+  <div class="prose">
+    <section aria-labelledby="what-q-heading">
+      <h2 id="what-q-heading">What are Q-points?</h2>
+      <p class="answer">
+        Q-points scale a weightlifting total (snatch + clean &amp; jerk) for bodyweight, so lifters of
+        different sizes can be ranked on one list. For example, a man weighing {ex.bw} kg with a
+        {' '}{ex.total} kg total scores {f1(ex.score)} Q-points.
+      </p>
+      <p>
+        The formula comes from a 2023 study by Huebner and colleagues, who fitted a curve to the
+        results of 1,900 athletes from the Olympics and World and Continental Championships
+        (2017–2021), excluding athletes with doping violations. The curve follows the top 10% of
+        totals at each bodyweight, separately for men and women.
+      </p>
+    </section>
+
+    <section aria-labelledby="formula-q-heading">
+      <h2 id="formula-q-heading">The Q-points formula</h2>
+      <p>
+        With B as bodyweight in kg, the model total at that bodyweight is
+        f(B) = β0 + β1 × (B/100)<sup>−2</sup> + β2 × (B/100)<sup>2</sup>. Your score is
+        Q-points = total × Tmax ÷ f(B), where Tmax is the curve&rsquo;s value at 180 kg for men and
+        160 kg for women.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Q-points coefficients (Huebner et al. 2023, Table 1, 90th percentile)</caption>
+          <thead><tr><th scope="col">Category</th><th scope="col" class="num">β0</th><th scope="col" class="num">β1</th><th scope="col" class="num">β2</th><th scope="col" class="num">Tmax</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Men</th><td class="num">{M.b0}</td><td class="num">{M.b1}</td><td class="num">{M.b2}</td><td class="num">{M.tmax}</td></tr>
+            <tr><th scope="row">Women</th><td class="num">{F.b0}</td><td class="num">{F.b1}</td><td class="num">{F.b2}</td><td class="num">{F.tmax}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Our calculator reproduces the paper&rsquo;s worked example exactly: {ex.bw} kg and {ex.total} kg
+        gives {f1(ex.score)} Q-points.
+      </p>
+    </section>
+
+    <section aria-labelledby="factor-q-heading">
+      <h2 id="factor-q-heading">Q-points factor by bodyweight</h2>
+      <p>Multiply your total in kg by the factor for your bodyweight.</p>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Q-points factor by bodyweight (total × factor = Q-points)</caption>
+          <thead><tr><th scope="col">Bodyweight</th><th scope="col" class="num">Men</th><th scope="col" class="num">Women</th></tr></thead>
+          <tbody>
+            {factorBws.map((bw) => (
+              <tr><th scope="row">{bw} kg</th><td class="num">{qpointsScore(1, bw, 'male').factor.toFixed(4)}</td><td class="num">{qpointsScore(1, bw, 'female').factor.toFixed(4)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="vs-q-heading">
+      <h2 id="vs-q-heading">Q-points vs Sinclair</h2>
+      <p>
+        Both give a single score you can rank across bodyweights, but they are built differently. The
+        Sinclair formula is fitted to world records and gives every lifter above a set bodyweight a
+        coefficient of 1. Q-points are fitted to the top 10% of results at major championships, across
+        the whole bodyweight range. In the study, medallists&rsquo; Q-points stayed level across
+        bodyweights, while their Sinclair and Robi scores varied more.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Example totals scored with Q-points and Sinclair (2025–2028)</caption>
+          <thead><tr><th scope="col">Category</th><th scope="col" class="num">Bodyweight</th><th scope="col" class="num">Total</th><th scope="col" class="num">Q-points</th><th scope="col" class="num">Sinclair</th></tr></thead>
+          <tbody>
+            {compare.map((r) => (
+              <tr><th scope="row">{r.sex === 'male' ? 'Men' : 'Women'}</th><td class="num">{r.bw} kg</td><td class="num">{r.total} kg</td><td class="num">{f1(r.q)}</td><td class="num">{f1(r.s)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The two scores are on different scales, so compare Q-points only with Q-points and Sinclair
+        only with Sinclair. Check which one your competition uses.
+      </p>
+    </section>
+
+    <section aria-labelledby="q-faq-heading">
+      <h2 id="q-faq-heading">Q-points: common questions</h2>
+      <h3>Can I use Q-points for powerlifting?</h3>
+      <p>
+        No. The formula was fitted to weightlifting totals (snatch + clean &amp; jerk). For a
+        powerlifting total, use the <a href="/dots-calculator/">DOTS calculator</a>.
+      </p>
+      <h3>Why is there no score for very light bodyweights?</h3>
+      <p>
+        Below about 45 kg for men and 40 kg for women, the curve drops steeply, lower than the
+        bodyweights of the athletes it was built from, so the calculator doesn&rsquo;t score there.
+      </p>
+      <h3>Can I enter my lifts in pounds?</h3>
+      <p>
+        Yes. Pick lb and the calculator converts your bodyweight and total to kilograms first,
+        because the formula is defined in kilograms.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.sinclair, LINKS.dots, LINKS.kgLb, LINKS.home]} />
+  <SourceList ids={['huebner2023', 'awasinclairmen', 'awasinclairwomen']} />
+</BaseLayout>

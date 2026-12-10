@@ -1,14 +1,17 @@
 ---
 // Sinclair calculator for Olympic weightlifting. Total can be typed directly or
 // built from the best snatch and clean & jerk. One instance per page.
-// Math: src/lib/sinclair.js (tested against the published 2025–2028 tables).
+// Math: src/lib/sinclair.js (tested against the published 2025–2028 tables)
+// and src/lib/qpoints.js (Huebner et al. 2023, tested against the paper).
 import { SITE } from '../config/site';
 import UnitToggle from './UnitToggle.astro';
 
+interface Props { heading?: string }
+const { heading = 'Sinclair calculator' } = Astro.props;
 const unit = SITE.defaultUnit;
 ---
 <section class="card calculator" aria-labelledby="sinclair-heading" data-sinclair-calculator>
-  <h2 id="sinclair-heading">Sinclair calculator</h2>
+  <h2 id="sinclair-heading">{heading}</h2>
   <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The coefficient table below works without it.</p></noscript>
   <form id="sinclair-form" novalidate>
     <div class="field-row">
@@ -42,7 +45,7 @@ const unit = SITE.defaultUnit;
         <input id="sinclair-total" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" aria-describedby="sinclair-error" />
       </div>
     </fieldset>
-    <div class="actions"><button type="submit" class="btn btn-primary">Calculate Sinclair</button></div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Calculate Sinclair and Q-points</button></div>
     <p class="error" id="sinclair-error" role="alert" hidden></p>
   </form>
   <div id="sinclair-result" aria-live="polite"></div>
@@ -50,6 +53,7 @@ const unit = SITE.defaultUnit;
 
 <script>
   import { sinclairScore, SINCLAIR_MIN_BODYWEIGHT } from '../lib/sinclair.js';
+  import { qpointsScore, QPOINTS_MIN_BODYWEIGHT } from '../lib/qpoints.js';
   import { toKg, fromKg, validateWeight } from '../lib/onerepmax.js';
   import { f1, num, esc, bindUnitToggle, convertInput, paintUnitLabels, showFieldError, clearFieldError } from '../scripts/dom.js';
 
@@ -109,10 +113,16 @@ const unit = SITE.defaultUnit;
       errorEl.hidden = true;
       const result = sinclairScore(toKg(total, u), bwKg, sex);
       const scoreInUnit = fromKg(result.score, u);
+      const qMin = QPOINTS_MIN_BODYWEIGHT[sex];
+      const q = bwKg >= qMin ? qpointsScore(toKg(total, u), bwKg, sex) : null;
+      const qLine = q
+        ? `<p class="result-sub"><strong>Q-points: ${f1(q.score)}</strong> (total in kg × ${q.factor.toFixed(4)}, Huebner et al. 2023)</p>`
+        : `<p class="result-sub">Q-points are not shown below ${esc(num(fromKg(qMin, u), 1))} ${u} bodyweight, lighter than the lifters the formula was built from.</p>`;
       out.innerHTML = `<div class="result-headline">
           <div class="result-label">Sinclair total</div>
           <div class="result-big">${f1(scoreInUnit)} ${u}</div>
           <p class="result-sub">${esc(num(total))} ${u} total × coefficient ${result.coefficient.toFixed(6)} at ${esc(num(bw.value))} ${u} bodyweight (${sex === 'male' ? 'men' : 'women'}, 2025–2028 constants)</p>
+          ${qLine}
         </div>`;
     });
   }

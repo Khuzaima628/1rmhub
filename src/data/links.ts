@@ -21,6 +21,7 @@ export const LINKS = {
   attempts: { href: '/meet-attempt-calculator/', title: 'Meet Attempt Calculator', text: 'Plan your opener and second attempt from your expected third.' },
   kgLb: { href: '/kg-to-lb-chart/', title: 'kg to lb Chart', text: 'Convert kg to lb and back, with a powerlifting chart and plates in pounds.' },
   dumbbellBench: { href: '/dumbbell-bench-press-calculator/', title: 'Dumbbell Bench Press Calculator', text: 'Estimate your dumbbell bench max per dumbbell, with a 1RM chart.' },
+  qpoints: { href: '/q-points-calculator/', title: 'Q-Points Calculator', text: 'Score a weightlifting total for bodyweight with Q-points, next to Sinclair.' },
   percent: { href: '/1rm-percentage-calculator/', title: '1RM Percentage Calculator', text: 'Turn a known 1RM into working weights, e.g. 80% for sets of five.' },
   plates: { href: '/plate-calculator/', title: 'Plate Calculator', text: 'See which plates to load per side — never over your target.' },
   warmup: { href: '/warm-up-calculator/', title: 'Warm-up Calculator', text: 'Build a warm-up ramp to your top set, with loadable weights.' },

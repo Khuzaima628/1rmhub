@@ -81,6 +81,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Travis, S. K., Zourdos, M. C., & Bazyler, C. D. (2021). Weight selection attempts of elite classic powerlifters. Perceptual and Motor Skills, 128(1), 507–521.',
     url: 'https://doi.org/10.1177/0031512520967608',
   },
+  huebner2023: {
+    id: 'huebner2023',
+    text: 'Huebner, M., Meltzer, D. E., Bjarnason, Á., & Perperoglou, A. (2023). Comparison of Olympic-style weightlifting performances of elite athletes: scaling models account for body mass. Medicine & Science in Sports & Exercise, 55(12), 2281–2289 (Table 1).',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10662604/',
+  },
   saeterbakken2011: {
     id: 'saeterbakken2011',
     text: 'Saeterbakken, A. H., van den Tillaar, R., & Fimland, M. S. (2011). A comparison of muscle activity and 1-RM strength of three chest-press exercises with different stability requirements. Journal of Sports Sciences, 29(5), 533–538.',
