@@ -30,7 +30,7 @@ export const SITE = {
  * its sitemap <lastmod> (astro.config.mjs) all read from reviewedFor().
  */
 const PAGE_REVIEWED: Record<string, string> = {
-  '/dots-calculator/': '2026-12-08',
+  '/dots-calculator/': '2026-12-10',
   '/bench-press-calculator/': '2026-11-19',
   '/overhead-press-calculator/': '2026-12-08',
   '/barbell-row-calculator/': '2026-11-19',
@@ -61,6 +61,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/kg-to-lb-chart/': '2026-12-08',
   '/dumbbell-bench-press-calculator/': '2026-12-08',
   '/q-points-calculator/': '2026-12-10',
+  '/masters-age-calculator/': '2026-12-10',
 };
 
 /** Last-reviewed date (YYYY-MM-DD) for a page path such as '/dots-calculator/'. */
@@ -142,6 +143,7 @@ export const FOOTER_GROUPS = [
       { href: '/strength-percentile-calculator/', label: 'Strength Percentile Calculator' },
       { href: '/sinclair-calculator/', label: 'Sinclair Calculator' },
       { href: '/q-points-calculator/', label: 'Q-Points Calculator' },
+      { href: '/masters-age-calculator/', label: 'Masters Age Calculator' },
       { href: '/powerlifting-weight-classes/', label: 'Powerlifting Weight Classes' },
       { href: '/weighted-pull-up-calculator/', label: 'Weighted Pull-Up Calculator' },
       { href: '/531-calculator/', label: '5/3/1 Calculator' },

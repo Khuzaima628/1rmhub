@@ -1,0 +1,93 @@
+---
+// Age-adjusted powerlifting calculator: age + total in, age-adjusted total out,
+// plus age-adjusted DOTS ("McCulloch points" on OpenPowerlifting) when
+// bodyweight is given. Math: src/lib/age.js and src/lib/dots.js (tested).
+import { SITE } from '../config/site';
+import UnitToggle from './UnitToggle.astro';
+
+const unit = SITE.defaultUnit;
+---
+<section class="card calculator" aria-labelledby="age-heading" data-age-calculator>
+  <h2 id="age-heading">Masters age calculator</h2>
+  <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The coefficient table below works without it.</p></noscript>
+  <form id="age-form" novalidate>
+    <div class="field-row">
+      <div class="field">
+        <label for="age-age">Age (14–90)</label>
+        <input id="age-age" type="number" inputmode="numeric" min="14" max="90" step="1" placeholder="e.g. 52" autocomplete="off" aria-describedby="age-error" />
+      </div>
+      <div class="field">
+        <label for="age-sex">Category</label>
+        <select id="age-sex">
+          <option value="male">Men</option>
+          <option value="female">Women</option>
+        </select>
+      </div>
+      <UnitToggle id="age-unit" unit={unit} />
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label for="age-total">Total or lift (<span data-unit-label>{unit}</span>)</label>
+        <input id="age-total" type="number" inputmode="decimal" min="0" step="any" placeholder={unit === 'kg' ? 'e.g. 500' : 'e.g. 1100'} data-ph-kg="e.g. 500" data-ph-lb="e.g. 1100" autocomplete="off" aria-describedby="age-error" />
+      </div>
+      <div class="field">
+        <label for="age-bw">Bodyweight (<span data-unit-label>{unit}</span>) <span class="hint">optional, for age-adjusted DOTS</span></label>
+        <input id="age-bw" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" aria-describedby="age-error" />
+      </div>
+    </div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Calculate</button></div>
+    <p class="error" id="age-error" role="alert" hidden></p>
+  </form>
+  <div id="age-result" aria-live="polite"></div>
+</section>
+
+<script>
+  import { ageCoefficient, ageSource, AGE_MIN, AGE_MAX } from '../lib/age.js';
+  import { dotsScore } from '../lib/dots.js';
+  import { toKg, validateWeight } from '../lib/onerepmax.js';
+  import { f1, num, esc, bindUnitToggle, convertInput, paintUnitLabels, showFieldError, clearFieldError } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-age-calculator]');
+  if (root) {
+    const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+    const form = $<HTMLFormElement>('age-form'), sexEl = $<HTMLSelectElement>('age-sex');
+    const ageEl = $('age-age'), totalEl = $('age-total'), bwEl = $('age-bw'), errorEl = $('age-error'), out = $('age-result');
+
+    const toggle = bindUnitToggle(root.querySelector('#age-form [data-unit-toggle]')!, (next: string, prev: string) => {
+      [totalEl, bwEl].forEach((el) => convertInput(el, prev, next));
+      paintUnitLabels(root, next);
+      out.innerHTML = '';
+    });
+
+    const fail = (message: string, el: HTMLInputElement) => { showFieldError(errorEl, message, el); out.innerHTML = ''; };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFieldError(errorEl, [ageEl, totalEl, bwEl]);
+      const u = toggle.get();
+      const age = Number(ageEl.value);
+      const coef = ageEl.value.trim() === '' ? null : ageCoefficient(age);
+      if (coef === null) return fail(`Please enter a whole-number age from ${AGE_MIN} to ${AGE_MAX}.`, ageEl);
+      const total = validateWeight(totalEl.value, 'your total');
+      if (!total.ok) return fail(total.error, totalEl);
+
+      const src = ageSource(age);
+      const note = src === 'none'
+        ? 'Ages 23 to 40 get no adjustment.'
+        : `${src === 'Foster' ? 'Junior (Foster)' : src === 'McCulloch' ? 'Masters (McCulloch)' : 'USAPL'} coefficient for age ${age}.`;
+      let dotsLine = '';
+      if (bwEl.value.trim() !== '') {
+        const bw = validateWeight(bwEl.value, 'your bodyweight');
+        if (!bw.ok) return fail(bw.error, bwEl);
+        const d = dotsScore(toKg(total.value, u), toKg(bw.value, u), sexEl.value as 'male' | 'female');
+        dotsLine = `<p class="result-sub"><strong>Age-adjusted DOTS: ${f1(d.score * coef)}</strong> (DOTS ${f1(d.score)} × ${coef.toFixed(3)})${d.clamped ? '. Bodyweight is outside the DOTS range, so the nearest limit was used.' : ''}</p>`;
+      }
+      out.innerHTML = `<div class="result-headline">
+          <div class="result-label">Age-adjusted total</div>
+          <div class="result-big">${f1(total.value * coef)} ${u}</div>
+          <p class="result-sub">${esc(num(total.value))} ${u} × age coefficient ${coef.toFixed(3)}. ${esc(note)}</p>
+          ${dotsLine}
+        </div>`;
+    });
+  }
+</script>

@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AgeCalculator from '../components/AgeCalculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { ageCoefficient } from '../lib/age.js';
+import { dotsScore } from '../lib/dots.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Masters Powerlifting Age Calculator: McCulloch Coefficients';
+const description =
+  'Age-adjust a powerlifting total or DOTS score with the McCulloch masters coefficients (ages 41–90) and Foster junior coefficients, in kg or lb.';
+const path = '/masters-age-calculator/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+// Every number comes from the same tested functions the calculator uses.
+const c3 = (v: number) => v.toFixed(3);
+const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+const mastersAges = Array.from({ length: 50 }, (_, i) => 41 + i); // 41–90
+const juniorAges = Array.from({ length: 9 }, (_, i) => 14 + i); // 14–22
+const ex = { age: 55, total: 500, bw: 90, coef: ageCoefficient(55)! };
+const exDots = dotsScore(ex.total, ex.bw, 'male').score;
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub Masters Age Calculator', description,
+    features: ['Age-adjusted total', 'Age-adjusted DOTS (McCulloch points)', 'McCulloch, Foster and USAPL age coefficients', 'kg and lb'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Masters Age Calculator', href: path }]} jsonLd={jsonLd}>
+  <h1>Masters Powerlifting Age Calculator</h1>
+  <p class="lead">
+    Adjust a powerlifting total for age, so a masters or junior lifter can be compared with open
+    lifters. Add your bodyweight to get an age-adjusted DOTS score too.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <AgeCalculator />
+
+  <div class="prose">
+    <section aria-labelledby="age-what-heading">
+      <h2 id="age-what-heading">How age coefficients work</h2>
+      <p class="answer">
+        Multiply your total by the coefficient for your age. Lifters aged 23 to 40 get 1.00 (no
+        change); older lifters get a bigger coefficient each year. For example, at age {ex.age} the
+        McCulloch coefficient is {c3(ex.coef)}, so a {ex.total} kg total counts as {f1(ex.total * ex.coef)} kg.
+      </p>
+      <p>
+        The tables come in three parts: the <strong>McCulloch</strong> coefficients for masters lifters
+        aged 41 to 80, <strong>USAPL</strong> coefficients that continue to age 90, and the
+        <strong> Foster</strong> coefficients for juniors aged 14 to 22. We use the table published in
+        the OpenPowerlifting project&rsquo;s source code, which corrects errors in older online copies.
+      </p>
+      <p>
+        These coefficients are competition conventions for ranking lifters of different ages, not a
+        measurement of how much strength anyone loses with age. Federations differ in whether and how
+        they use them.
+      </p>
+    </section>
+
+    <section aria-labelledby="age-dots-heading">
+      <h2 id="age-dots-heading">Age-adjusted DOTS (McCulloch points)</h2>
+      <p>
+        OpenPowerlifting ranks lifters by &ldquo;McCulloch points&rdquo;: a DOTS score multiplied by the
+        age coefficient. A 90 kg man aged {ex.age} with a {ex.total} kg total scores {f1(exDots)} DOTS,
+        which becomes {f1(exDots * ex.coef)} after the age adjustment. Enter your bodyweight in the
+        calculator above to see yours, or use the <a href="/dots-calculator/">DOTS calculator</a> for
+        the score without age.
+      </p>
+    </section>
+
+    <section aria-labelledby="age-table-heading">
+      <h2 id="age-table-heading">Masters age coefficients (41–90)</h2>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>McCulloch (41–80) and USAPL (81–90) age coefficients</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col" class="num">Coefficient</th><th scope="col">Age</th><th scope="col" class="num">Coefficient</th></tr></thead>
+          <tbody>
+            {mastersAges.slice(0, 25).map((a, i) => (
+              <tr><th scope="row">{a}</th><td class="num">{c3(ageCoefficient(a)!)}</td><th scope="row">{mastersAges[i + 25]}</th><td class="num">{c3(ageCoefficient(mastersAges[i + 25])!)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">Source: OpenPowerlifting age coefficient table (McCulloch, corrected; USAPL from 81).</p>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="age-junior-heading">
+      <h2 id="age-junior-heading">Junior age coefficients (14–22)</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Foster junior age coefficients</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col" class="num">Coefficient</th></tr></thead>
+          <tbody>
+            {juniorAges.map((a) => (<tr><th scope="row">{a}</th><td class="num">{c3(ageCoefficient(a)!)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="age-faq-heading">
+      <h2 id="age-faq-heading">Masters age coefficients: common questions</h2>
+      <h3>What age counts as masters in powerlifting?</h3>
+      <p>
+        In the IPF, Masters 1 covers the years in which you turn 40 to 49 (see
+        {' '}<a href="/powerlifting-weight-classes/">powerlifting weight classes</a>). The McCulloch
+        coefficients begin at 41, so a 40-year-old gets no adjustment.
+      </p>
+      <h3>Why can&rsquo;t I enter an age under 14 or over 90?</h3>
+      <p>
+        OpenPowerlifting&rsquo;s table marks the values outside 14–90 as guesses rather than published
+        coefficients, so the calculator leaves them out.
+      </p>
+      <h3>Does the coefficient work for a single lift?</h3>
+      <p>
+        You can apply it to one lift for a rough comparison, but the coefficients were made for
+        totals, and strength may not decline at the same rate in every lift.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.dots, LINKS.strength, LINKS.attempts, LINKS.weightClasses]} />
+  <SourceList ids={['oplmcculloch', 'ipfrules']} />
+</BaseLayout>

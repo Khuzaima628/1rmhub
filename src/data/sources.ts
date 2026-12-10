@@ -81,6 +81,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'Travis, S. K., Zourdos, M. C., & Bazyler, C. D. (2021). Weight selection attempts of elite classic powerlifters. Perceptual and Motor Skills, 128(1), 507–521.',
     url: 'https://doi.org/10.1177/0031512520967608',
   },
+  oplmcculloch: {
+    id: 'oplmcculloch',
+    text: 'The OpenPowerlifting Project. McCulloch points and age coefficients source code (crates/coefficients/src/mcculloch.rs), with the Foster, McCulloch and USAPL ranges documented.',
+    url: 'https://gitlab.com/openpowerlifting/opl-data/-/blob/main/crates/coefficients/src/mcculloch.rs',
+  },
   huebner2023: {
     id: 'huebner2023',
     text: 'Huebner, M., Meltzer, D. E., Bjarnason, Á., & Perperoglou, A. (2023). Comparison of Olympic-style weightlifting performances of elite athletes: scaling models account for body mass. Medicine & Science in Sports & Exercise, 55(12), 2281–2289 (Table 1).',
