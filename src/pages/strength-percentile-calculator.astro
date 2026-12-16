@@ -45,7 +45,7 @@ const kg = (v: number) => `${v} kg`;
 const jsonLd = [
   webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
   webAppNode({ site, url, name: '1RMHub Strength Percentile Calculator', description,
-    features: ['Percentile for squat, bench press, deadlift or total', 'Men and women, IPF weight classes', 'kg and lb'] }),
+    features: ['Percentile for squat, bench press, deadlift or total', 'Men and women, IPF weight classes', 'Optional reps: rank an estimated 1RM', 'kg and lb'] }),
 ];
 ---
 <BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Strength Percentile Calculator', href: path }]} jsonLd={jsonLd}>
@@ -62,7 +62,7 @@ const jsonLd = [
     <section aria-labelledby="what-sp-heading">
       <h2 id="what-sp-heading">What this calculator shows</h2>
       <p class="answer">
-        Enter your bodyweight and your best single on a lift, and the calculator shows the percentage
+        Enter your bodyweight and your best single on a lift (or a set of up to 12 reps), and the calculator shows the percentage
         of raw powerlifting competitors in your weight class whose result was lower than yours. It
         uses {lifters} lifters&rsquo; results from the public OpenPowerlifting database.
       </p>
@@ -176,8 +176,9 @@ const jsonLd = [
       <p>
         Competition lifts are judged: squats must reach depth, bench presses are usually paused on the chest,
         and every lift must be locked out. If your gym lifts are less strict, your result would
-        likely rank lower on the platform. You can enter an estimated max from the
-        <a href="/">1RM calculator</a>, but the percentile is then an estimate too.
+        likely rank lower on the platform. If you only know a set of several reps, enter its weight and
+        reps: the calculator estimates your max with the same six formulas as the
+        {' '}<a href="/">1RM calculator</a> and ranks that, so the percentile is then an estimate too.
       </p>
     </section>
 

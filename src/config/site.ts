@@ -40,7 +40,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/front-squat-calculator/': '2026-11-19',
   '/incline-bench-press-calculator/': '2026-11-19',
   '/hip-thrust-calculator/': '2026-11-19',
-  '/strength-percentile-calculator/': '2026-12-08',
+  '/strength-percentile-calculator/': '2026-12-16',
   '/deadlift-calculator/': '2026-11-25',
   '/squat-calculator/': '2026-11-28',
   '/': '2026-11-25',

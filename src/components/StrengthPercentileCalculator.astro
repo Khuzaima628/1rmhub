@@ -47,8 +47,12 @@ const unit = SITE.defaultUnit;
       </div>
       )}
       <div class="field">
-        <label for="sp-weight">{lift ? `Best ${LIFT_NAMES[lift]} single` : 'Best single'} (<span data-unit-label>{unit}</span>)</label>
+        <label for="sp-weight">{lift ? `Best ${LIFT_NAMES[lift]}` : 'Weight lifted'} (<span data-unit-label>{unit}</span>)</label>
         <input id="sp-weight" type="number" inputmode="decimal" min="0" step="any" placeholder={unit === 'kg' ? 'e.g. 140' : 'e.g. 315'} data-ph-kg="e.g. 140" data-ph-lb="e.g. 315" autocomplete="off" aria-describedby="sp-error" />
+      </div>
+      <div class="field" id="sp-reps-field">
+        <label for="sp-reps">Reps <span class="hint">optional, blank = a single</span></label>
+        <input id="sp-reps" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="1" autocomplete="off" aria-describedby="sp-error" />
       </div>
     </div>
     <div class="actions"><button type="submit" class="btn btn-primary">See my percentile</button></div>
@@ -60,7 +64,7 @@ const unit = SITE.defaultUnit;
 <script>
   import data from '../data/opl-percentiles.json';
   import { classFor, percentileOf, validateStrengthInput, LIFT_LABELS } from '../lib/strength-percentile.js';
-  import { toKg, fromKg } from '../lib/onerepmax.js';
+  import { toKg, fromKg, validateInput, estimateAll } from '../lib/onerepmax.js';
   import { num, esc, bindUnitToggle, convertInput, paintUnitLabels, showFieldError, clearFieldError } from '../scripts/dom.js';
 
   type Sex = 'M' | 'F';
@@ -75,13 +79,17 @@ const unit = SITE.defaultUnit;
   if (root) {
     const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
     const form = $<HTMLFormElement>('sp-form'), sexEl = $<HTMLSelectElement>('sp-sex'), liftEl = $<HTMLSelectElement>('sp-lift');
-    const bwEl = $('sp-bw'), weightEl = $('sp-weight'), errorEl = $('sp-error'), out = $('sp-result');
+    const bwEl = $('sp-bw'), weightEl = $('sp-weight'), repsEl = $('sp-reps'), repsField = $('sp-reps-field'), errorEl = $('sp-error'), out = $('sp-result');
 
     const toggle = bindUnitToggle(root.querySelector('#sp-form [data-unit-toggle]')!, (next: string, prev: string) => {
       [bwEl, weightEl].forEach((el) => convertInput(el, prev, next));
       paintUnitLabels(root, next);
       out.innerHTML = '';
     });
+    // A total is already a sum of singles, so reps don't apply to it.
+    const syncReps = () => { repsField.hidden = liftEl.value === 'total'; };
+    liftEl.addEventListener('change', syncReps);
+    syncReps();
     [sexEl, liftEl].forEach((el) => el.addEventListener('change', () => { out.innerHTML = ''; }));
 
     function fail(message: string, el: HTMLElement) {
@@ -91,14 +99,22 @@ const unit = SITE.defaultUnit;
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      clearFieldError(errorEl, [bwEl, weightEl]);
+      clearFieldError(errorEl, [bwEl, weightEl, repsEl]);
       const u = toggle.get() as 'kg' | 'lb';
       const sex = sexEl.value as Sex;
       const lift = liftEl.value as Lift;
       const bwKg = bwEl.value.trim() === '' ? NaN : toKg(Number(bwEl.value), u);
-      const liftKg = weightEl.value.trim() === '' ? NaN : toKg(Number(weightEl.value), u);
-      const check = validateStrengthInput({ sex, bwKg, liftKg });
+      const setKg = weightEl.value.trim() === '' ? NaN : toKg(Number(weightEl.value), u);
+      const check = validateStrengthInput({ sex, bwKg, liftKg: setKg });
       if (!check.ok) return fail(check.error!, check.field === 'bodyweight' ? bwEl : check.field === 'sex' ? sexEl : weightEl);
+      let reps = 1;
+      if (lift !== 'total' && repsEl.value.trim() !== '') {
+        const set = validateInput(weightEl.value, repsEl.value);
+        if (!set.ok) return fail(set.error!, set.field === 'reps' ? repsEl : weightEl);
+        reps = set.reps!;
+      }
+      // More than one rep: rank the average 1RM estimate of the six formulas.
+      const liftKg = reps === 1 ? setKg : estimateAll(setKg, reps).average;
       errorEl.hidden = true;
 
       const cls = classFor(sex, bwKg)!;
@@ -116,6 +132,7 @@ const unit = SITE.defaultUnit;
           ? `Your ${LIFT_LABELS[lift].toLowerCase()} is higher than at least 99% of raw competition results for ${who}.`
           : `Your ${LIFT_LABELS[lift].toLowerCase()} is higher than about ${pct}% of raw competition results for ${who}.`;
       const show = (kg: number) => `${esc(num(fromKg(kg, u), 1))} ${u}`;
+      const estimate = reps === 1 ? '' : `<p class="result-sub">Based on an estimated 1RM of <strong>${show(liftKg)}</strong> from ${show(setKg)} × ${reps} (average of six formulas), so the percentile is an estimate too.</p>`;
       const rows = [25, 50, 75, 90]
         .map((p) => `<tr><th scope="row">${ordinal(p)}${p === 50 ? ' (median)' : ''}</th><td class="num">${show(q[p - 1])}</td></tr>`)
         .join('');
@@ -124,6 +141,7 @@ const unit = SITE.defaultUnit;
           <div class="result-label">${esc(LIFT_LABELS[lift])} percentile</div>
           <div class="result-big">${headline}</div>
           <p class="result-sub">${esc(sentence)}</p>
+          ${estimate}
         </div>
         <div class="table-wrap">
           <table>
