@@ -14,6 +14,12 @@
 // - Also src/data/opl-dots.json: per sex, the 1st..99th percentiles of each
 //   lifter's best DOTS score (same filters), scored with our own dotsScore and
 //   checked against the export's Dots column.
+// - Also src/data/opl-ratios.json: from each lifter's best total, the 25th,
+//   50th and 75th percentiles of each lift's share of the total (%).
+// - Also src/data/opl-ages.json: per sex and IPF age group (the export's
+//   BirthYearClass; entries without one are skipped), one entry per lifter per
+//   group (best total in that group): lift, total and DOTS percentiles, and the
+//   median total per weight class where there are at least MIN_CELL lifters.
 import { createReadStream, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { basename } from 'node:path';
@@ -52,6 +58,9 @@ function splitCsv(line) {
 
 const best = new Map(); // key: sex|name -> { total, bw, s, b, d, date }
 const bestDots = new Map(); // key: sex|name -> best DOTS score
+const AGE_GROUPS = ['14-18', '19-23', '24-39', '40-49', '50-59', '60-69', '70-999'];
+const MIN_CELL = 100;
+const bestByAge = new Map(); // key: sex|ageGroup|name -> { sex, group, total, bw, s, b, d, dots }
 let dotsChecked = 0;
 let dotsMaxDiff = 0;
 let header = null;
@@ -62,7 +71,7 @@ const rl = createInterface({ input: createReadStream(file, 'utf8'), crlfDelay: I
 for await (const line of rl) {
   if (!header) {
     header = Object.fromEntries(splitCsv(line).map((h, i) => [h, i]));
-    for (const col of ['Name', 'Sex', 'Event', 'Equipment', 'BodyweightKg', 'Best3SquatKg', 'Best3BenchKg', 'Best3DeadliftKg', 'TotalKg', 'Place', 'Date', 'Dots']) {
+    for (const col of ['Name', 'Sex', 'Event', 'Equipment', 'BodyweightKg', 'Best3SquatKg', 'Best3BenchKg', 'Best3DeadliftKg', 'TotalKg', 'Place', 'Date', 'Dots', 'BirthYearClass']) {
       if (!(col in header)) throw new Error(`Missing column ${col}`);
     }
     continue;
@@ -85,6 +94,11 @@ for await (const line of rl) {
   const oplDots = Number(f[header.Dots]);
   if (oplDots > 0) { dotsChecked++; dotsMaxDiff = Math.max(dotsMaxDiff, Math.abs(dots - oplDots)); }
   if (!(bestDots.get(key) >= dots)) bestDots.set(key, dots);
+  const group = f[header.BirthYearClass];
+  if (AGE_GROUPS.includes(group)) {
+    const ageKey = `${sex}|${group}|${f[header.Name]}`;
+    if (!(bestByAge.get(ageKey)?.total >= total)) bestByAge.set(ageKey, { sex, group, total, bw, s, b, d, dots });
+  }
   const prev = best.get(key);
   if (!prev || total > prev.total || (total === prev.total && date > prev.date)) {
     best.set(key, { sex, total, bw, s, b, d, date });
@@ -139,6 +153,40 @@ for (const sex of ['M', 'F']) {
   dotsData.groups[sex] = { count: dotsBySex[sex].length, dots: percentiles(dotsBySex[sex], 0.1) };
 }
 writeFileSync(new URL('../src/data/opl-dots.json', import.meta.url), JSON.stringify(dotsData) + '\n');
+/** Value at percentile p (0–100), linear interpolation, rounded to `step`. */
+function at(values, p, step) {
+  const v = values.slice().sort((a, b) => a - b);
+  const pos = (p / 100) * (v.length - 1);
+  const lo = Math.floor(pos);
+  const x = v[lo] + (v[Math.ceil(pos)] - v[lo]) * (pos - lo);
+  return Math.round(Math.round(x / step) * step * 10) / 10;
+}
+const writeData = (name, value) => writeFileSync(new URL(`../src/data/${name}`, import.meta.url), JSON.stringify(value) + '\n');
+
+const ratios = { source: 'OpenPowerlifting', exportDate: dateMatch[1], groups: {} };
+const ages = { source: 'OpenPowerlifting', exportDate: dateMatch[1], groups: {} };
+for (const sex of ['M', 'F']) {
+  const lifters = [...best.values()].filter((e) => e.sex === sex);
+  ratios.groups[sex] = {};
+  for (const id of [...CLASSES[sex].map((c) => c.id), 'all']) {
+    const list = id === 'all' ? lifters : lifters.filter((e) => classFor(sex, e.bw).id === id);
+    const share = (k) => [25, 50, 75].map((p) => at(list.map((e) => (e[k] / (e.s + e.b + e.d)) * 100), p, 0.1));
+    ratios.groups[sex][id] = { count: list.length, squat: share('s'), bench: share('b'), deadlift: share('d') };
+  }
+  ages.groups[sex] = {};
+  for (const group of AGE_GROUPS) {
+    const list = [...bestByAge.values()].filter((e) => e.sex === sex && e.group === group);
+    const q = (k, step) => [25, 50, 75, 90].map((p) => at(list.map((e) => e[k]), p, step));
+    const byClass = {};
+    for (const c of CLASSES[sex]) {
+      const cell = list.filter((e) => classFor(sex, e.bw).id === c.id);
+      byClass[c.id] = cell.length >= MIN_CELL ? at(cell.map((e) => e.total), 50, 0.5) : null;
+    }
+    ages.groups[sex][group] = { count: list.length, squat: q('s', 0.5), bench: q('b', 0.5), deadlift: q('d', 0.5), total: q('total', 0.5), dots: q('dots', 0.1), medianTotalByClass: byClass };
+  }
+}
+writeData('opl-ratios.json', ratios);
+writeData('opl-ages.json', ages);
 console.log(`DOTS checked against the export: ${dotsChecked} entries, largest difference ${dotsMaxDiff.toFixed(3)}.`);
 console.log(`Rows read: ${rows}. Valid raw SBD entries: ${kept}. Lifters: ${best.size}.`);
 for (const sex of ['M', 'F']) {
