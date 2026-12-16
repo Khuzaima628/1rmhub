@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import CiteThis from '../components/CiteThis.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import data from '../data/opl-ages.json';
+import { CLASSES } from '../lib/strength-percentile.js';
+import { fromKg } from '../lib/onerepmax.js';
+import { webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Strength by Age: Squat, Bench and Deadlift Averages';
+const description =
+  'Squat, bench press and deadlift by age group for men and women, from real raw powerlifting results: medians, percentiles and totals in kg and lb.';
+const path = '/powerlifting-strength-by-age/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+const exportDate = formatDate(data.exportDate);
+
+type Group = { count: number; squat: number[]; bench: number[]; deadlift: number[]; total: number[]; dots: number[]; medianTotalByClass: Record<string, number | null> };
+const groups = data.groups as Record<'M' | 'F', Record<string, Group>>;
+const AGES = [
+  { id: '14-18', label: '14–18' }, { id: '19-23', label: '19–23' }, { id: '24-39', label: '24–39' },
+  { id: '40-49', label: '40–49' }, { id: '50-59', label: '50–59' }, { id: '60-69', label: '60–69' }, { id: '70-999', label: '70+' },
+];
+const sexes = [{ sex: 'M' as const, who: 'Men' }, { sex: 'F' as const, who: 'Women' }];
+const lifts = [{ key: 'squat' as const, name: 'Squat' }, { key: 'bench' as const, name: 'Bench press' }, { key: 'deadlift' as const, name: 'Deadlift' }];
+const lb = (kg: number) => Math.round(fromKg(kg, 'lb'));
+const open = groups.M['24-39'], m50 = groups.M['50-59'], fOpen = groups.F['24-39'], f50 = groups.F['50-59'];
+const share = (a: number, b: number) => Math.round((a / b) * 100);
+
+const jsonLd = [webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) })];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Strength by Age', href: path }]} jsonLd={jsonLd}>
+  <h1>Strength by Age: Squat, Bench and Deadlift</h1>
+  <p class="lead">
+    How much do people your age lift? These are real results from raw powerlifting meets, from
+    teenagers to lifters over 70.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time> · Data exported {exportDate}</p>
+
+  <div class="prose">
+    <section aria-labelledby="sba-answer-heading">
+      <h2 id="sba-answer-heading">Average lifts by age</h2>
+      <p class="answer">
+        Median lifts are highest at 24–39. Among raw competitors that age, the middle man squats
+        {' '}{open.squat[1]} kg, benches {open.bench[1]} kg and deadlifts {open.deadlift[1]} kg; the middle woman
+        {' '}{fOpen.squat[1]}, {fOpen.bench[1]} and {fOpen.deadlift[1]} kg. At 50–59 the median total is about
+        {' '}{share(m50.total[1], open.total[1])}% of the 24–39 total for men and {share(f50.total[1], fOpen.total[1])}% for women.
+      </p>
+      <p>
+        These are people who train for and enter powerlifting meets, at any bodyweight. They are much
+        stronger than average people their age, so a lift near the middle here is a strong one.
+      </p>
+      <PrintChart>
+      {sexes.map((s) => (
+        <div class="table-wrap">
+          <table>
+            <caption>{s.who}: median raw lifts by age group, kg (lb)</caption>
+            <thead><tr><th scope="col">Age</th><th scope="col" class="num">Lifters</th><th scope="col" class="num">Squat</th><th scope="col" class="num">Bench</th><th scope="col" class="num">Deadlift</th></tr></thead>
+            <tbody>
+              {AGES.map((a) => { const g = groups[s.sex][a.id]; return (
+                <tr><th scope="row">{a.label}</th><td class="num">{g.count.toLocaleString('en-US')}</td>{lifts.map((l) => <td class="num">{g[l.key][1]} ({lb(g[l.key][1])})</td>)}</tr>
+              ); })}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="sba-pct-heading">
+      <h2 id="sba-pct-heading">Each lift by age: 25th to 90th percentile</h2>
+      <p>
+        The 75th percentile is a lift that 75% of competitors in the age group do not reach, and only
+        one in ten lifts more than the 90th.
+      </p>
+      {lifts.map((l) => (
+        <Fragment>
+          <h3>{l.name} by age</h3>
+          {sexes.map((s) => (
+            <div class="table-wrap">
+              <table>
+                <caption>{s.who}: {l.name.toLowerCase()} percentiles by age group (kg)</caption>
+                <thead><tr><th scope="col">Age</th><th scope="col" class="num">25th</th><th scope="col" class="num">50th</th><th scope="col" class="num">75th</th><th scope="col" class="num">90th</th></tr></thead>
+                <tbody>
+                  {AGES.map((a) => (<tr><th scope="row">{a.label}</th>{groups[s.sex][a.id][l.key].map((v) => <td class="num">{v}</td>)}</tr>))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </Fragment>
+      ))}
+    </section>
+
+    <section aria-labelledby="sba-class-heading">
+      <h2 id="sba-class-heading">Median total by age and weight class</h2>
+      <p>
+        The total is the best squat, bench press and deadlift from one meet added together. Find your
+        age group and bodyweight class. A dash means fewer than 100 lifters, too few for a fair number.
+      </p>
+      {sexes.map((s) => (
+        <div class="table-wrap">
+          <table>
+            <caption>{s.who}: median raw total by age group and IPF weight class (kg)</caption>
+            <thead><tr><th scope="col">Age</th>{CLASSES[s.sex].map((c) => <th scope="col" class="num">{c.id}</th>)}</tr></thead>
+            <tbody>
+              {AGES.map((a) => (<tr><th scope="row">{a.label}</th>{CLASSES[s.sex].map((c) => <td class="num">{groups[s.sex][a.id].medianTotalByClass[c.id] ?? '—'}</td>)}</tr>))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+
+    <section aria-labelledby="sba-dots-heading">
+      <h2 id="sba-dots-heading">DOTS score by age</h2>
+      <p>
+        <a href="/dots-calculator/">DOTS</a> adjusts a total for bodyweight, so it compares age groups more
+        fairly than raw kilograms.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Median and 90th percentile DOTS score by age group</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col" class="num">Men, median</th><th scope="col" class="num">Men, 90th</th><th scope="col" class="num">Women, median</th><th scope="col" class="num">Women, 90th</th></tr></thead>
+          <tbody>
+            {AGES.map((a) => (<tr><th scope="row">{a.label}</th>{sexes.map((s) => <Fragment><td class="num">{Math.round(groups[s.sex][a.id].dots[1])}</td><td class="num">{Math.round(groups[s.sex][a.id].dots[3])}</td></Fragment>)}</tr>))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="sba-data-heading">
+      <h2 id="sba-data-heading">How we made these tables</h2>
+      <ul>
+        <li><strong>Data:</strong> the public OpenPowerlifting database, raw full-power meets with a valid result.</li>
+        <li><strong>Age groups:</strong> the IPF groups, based on the year you were born. You move up in the calendar year you reach the next group, not on your birthday.</li>
+        <li><strong>One result per lifter in each group:</strong> their best total at that age. Someone who competed at 38 and 42 counts once in each group.</li>
+        <li><strong>Left out:</strong> results with no age group in the database.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sba-faq-heading">
+      <h2 id="sba-faq-heading">Strength and age: common questions</h2>
+      <h3>Do these tables show how much strength I will lose?</h3>
+      <p>
+        No. They compare different people at different ages, not the same people over time. Older
+        groups include both lifelong lifters and people who started at 55, so one person&rsquo;s path can
+        look very different.
+      </p>
+      <h3>How do I compare my total with a younger lifter&rsquo;s?</h3>
+      <p>
+        Use an age coefficient. The <a href="/masters-age-calculator/">masters age calculator</a> applies
+        the McCulloch coefficients used for age-adjusted rankings.
+      </p>
+      <h3>Where can I check my exact percentile?</h3>
+      <p>
+        The <a href="/strength-percentile-calculator/">strength percentile calculator</a> ranks a lift
+        within your weight class, with all ages together.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.mastersAge, LINKS.strength, LINKS.ratio, LINKS.weightClasses]} />
+  <p class="disclaimer">
+    This page uses data from the OpenPowerlifting project, <a href="https://www.openpowerlifting.org" rel="noopener">https://www.openpowerlifting.org</a>.
+    You may download a copy of the data at <a href="https://gitlab.com/openpowerlifting/opl-data" rel="noopener">https://gitlab.com/openpowerlifting/opl-data</a>.
+  </p>
+  <SourceList ids={['opldata', 'ipfrules']} />
+  <CiteThis title={title} url={url} date={reviewedFor(path)} />
+</BaseLayout>

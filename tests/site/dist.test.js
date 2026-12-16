@@ -66,7 +66,7 @@ describe('every indexable page has complete, unique metadata', () => {
     expect(routes).toEqual([
       '/', '/1rm-percentage-calculator/', '/531-calculator/', '/about/', '/barbell-row-calculator/', '/bench-press-calculator/',
       '/contact/', '/deadlift-calculator/', '/disclaimer/', '/guides/', '/guides/1rm-formulas/',
-      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/', '/q-points-calculator/', '/masters-age-calculator/', '/guides/1rm-vs-pr/', '/squat-bench-deadlift-ratio/', '/225-bench-test-calculator/',
+      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/', '/q-points-calculator/', '/masters-age-calculator/', '/powerlifting-strength-by-age/', '/guides/1rm-vs-pr/', '/squat-bench-deadlift-ratio/', '/225-bench-test-calculator/',
     ].sort());
   });
 
@@ -526,6 +526,17 @@ describe('Squat, bench and deadlift ratio page', () => {
     for (const who of ['Men', 'Women']) {
       const table = html.slice(html.indexOf(`${who}: median share of the total by IPF weight class`));
       expect([...table.slice(0, table.indexOf('</table>')).matchAll(/<th scope="row"/g)]).toHaveLength(8);
+    }
+  });
+});
+
+describe('Strength by age page', () => {
+  it('lists all seven IPF age groups for men and women', () => {
+    const html = readFileSync(join(DIST, 'powerlifting-strength-by-age', 'index.html'), 'utf8');
+    for (const who of ['Men', 'Women']) {
+      const table = html.slice(html.indexOf(`${who}: median raw lifts by age group`));
+      const rows = [...table.slice(0, table.indexOf('</table>')).matchAll(/<th scope="row"[^>]*>([^<]+)</g)].map((m) => m[1]);
+      expect(rows).toEqual(['14–18', '19–23', '24–39', '40–49', '50–59', '60–69', '70+']);
     }
   });
 });

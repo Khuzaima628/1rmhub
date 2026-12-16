@@ -62,6 +62,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/dumbbell-bench-press-calculator/': '2026-12-08',
   '/q-points-calculator/': '2026-12-10',
   '/masters-age-calculator/': '2026-12-10',
+  '/powerlifting-strength-by-age/': '2026-12-16',
   '/squat-bench-deadlift-ratio/': '2026-12-16',
   '/225-bench-test-calculator/': '2026-12-16',
 };
@@ -154,6 +155,7 @@ export const FOOTER_GROUPS = [
       { href: '/bench-press-standards/', label: 'Bench Press Standards' },
       { href: '/squat-standards/', label: 'Squat Standards' },
       { href: '/deadlift-standards/', label: 'Deadlift Standards' },
+      { href: '/powerlifting-strength-by-age/', label: 'Strength by Age' },
       { href: '/smolov-calculator/', label: 'Smolov Calculator' },
       { href: '/rep-max-calculator/', label: 'Rep Max Calculator' },
       { href: '/meet-attempt-calculator/', label: 'Meet Attempt Calculator' },
