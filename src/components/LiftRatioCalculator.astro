@@ -1,0 +1,84 @@
+---
+// Big 3 ratio calculator: three lifts in, each lift's share of the total out,
+// next to the middle half of raw competitors. Unit-free.
+// Math: src/lib/big3.js; data: src/data/opl-ratios.json (both tested).
+---
+<section class="card calculator" aria-labelledby="ratio-heading" data-ratio-calculator>
+  <h2 id="ratio-heading">Squat, bench and deadlift ratio calculator</h2>
+  <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The tables below work without it.</p></noscript>
+  <p class="hint">Enter your best single in each lift. Use kg or lb, the same for all three.</p>
+  <form id="ratio-form" novalidate>
+    <div class="field-row">
+      <div class="field">
+        <label for="ratio-sex">Compare with</label>
+        <select id="ratio-sex"><option value="M">Men</option><option value="F">Women</option></select>
+      </div>
+      <div class="field">
+        <label for="ratio-squat">Squat</label>
+        <input id="ratio-squat" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 180" autocomplete="off" aria-describedby="ratio-error" />
+      </div>
+      <div class="field">
+        <label for="ratio-bench">Bench press</label>
+        <input id="ratio-bench" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 120" autocomplete="off" aria-describedby="ratio-error" />
+      </div>
+      <div class="field">
+        <label for="ratio-deadlift">Deadlift</label>
+        <input id="ratio-deadlift" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 210" autocomplete="off" aria-describedby="ratio-error" />
+      </div>
+    </div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Compare my lifts</button></div>
+    <p class="error" id="ratio-error" role="alert" hidden></p>
+  </form>
+  <div id="ratio-result" aria-live="polite"></div>
+</section>
+
+<script>
+  import data from '../data/opl-ratios.json';
+  import { liftShares } from '../lib/big3.js';
+  import { validateWeight } from '../lib/onerepmax.js';
+  import { esc, num, showFieldError, clearFieldError, scrollToEl } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-ratio-calculator]');
+  if (root) {
+    const sexEl = root.querySelector<HTMLSelectElement>('#ratio-sex')!;
+    const errorEl = root.querySelector<HTMLElement>('#ratio-error')!;
+    const out = root.querySelector<HTMLElement>('#ratio-result')!;
+    const lifts = [
+      { key: 'squat', name: 'Squat' },
+      { key: 'bench', name: 'Bench press' },
+      { key: 'deadlift', name: 'Deadlift' },
+    ] as const;
+    const inputs = lifts.map((l) => root.querySelector<HTMLInputElement>(`#ratio-${l.key}`)!);
+    sexEl.addEventListener('change', () => { out.innerHTML = ''; });
+
+    root.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFieldError(errorEl, inputs);
+      out.innerHTML = '';
+      const values: number[] = [];
+      for (const [i, el] of inputs.entries()) {
+        const check = validateWeight(el.value, `your ${lifts[i].name.toLowerCase()}`);
+        if (!check.ok) return showFieldError(errorEl, check.error, el);
+        values.push(check.value);
+      }
+      const r = liftShares(values[0], values[1], values[2])!;
+      const sex = sexEl.value as 'M' | 'F';
+      const group = data.groups[sex].all;
+      const body = lifts.map((l) => {
+        const [low, mid, high] = group[l.key];
+        const mine = Number(r[l.key].toFixed(1));
+        const where = mine < low ? 'Lower than most' : mine > high ? 'Higher than most' : 'Typical';
+        return `<tr><th scope="row">${l.name}</th><td class="num"><strong>${mine}%</strong></td><td class="num">${mid}%</td><td class="num">${low}–${high}%</td><td>${where}</td></tr>`;
+      }).join('');
+      out.innerHTML = `<div class="result-box">
+        <p class="plate-load"><strong>Total: ${esc(num(r.total))}</strong></p>
+        <p>Your bench press is ${num(r.benchToSquat * 100, 0)}% of your squat, and your deadlift is ${num(r.deadliftToSquat * 100, 0)}% of your squat.</p>
+        <div class="table-wrap"><table>
+          <caption>Share of your total, next to raw ${sex === 'M' ? 'men' : 'women'} who compete</caption>
+          <thead><tr><th scope="col">Lift</th><th scope="col" class="num">You</th><th scope="col" class="num">Median</th><th scope="col" class="num">Middle half</th><th scope="col">Compared</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+        <p class="disclaimer">“Typical” means inside the range that covers the middle 50% of lifters. It describes what is common, not what is best for you.</p></div>`;
+      scrollToEl(out);
+    });
+  }
+</script>

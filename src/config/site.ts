@@ -62,6 +62,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/dumbbell-bench-press-calculator/': '2026-12-08',
   '/q-points-calculator/': '2026-12-10',
   '/masters-age-calculator/': '2026-12-10',
+  '/squat-bench-deadlift-ratio/': '2026-12-16',
   '/225-bench-test-calculator/': '2026-12-16',
 };
 
@@ -143,6 +144,7 @@ export const FOOTER_GROUPS = [
       { href: '/rpe-calculator/', label: 'RPE Calculator' },
       { href: '/dots-calculator/', label: 'DOTS Calculator' },
       { href: '/strength-percentile-calculator/', label: 'Strength Percentile Calculator' },
+      { href: '/squat-bench-deadlift-ratio/', label: 'Squat, Bench and Deadlift Ratio' },
       { href: '/sinclair-calculator/', label: 'Sinclair Calculator' },
       { href: '/q-points-calculator/', label: 'Q-Points Calculator' },
       { href: '/masters-age-calculator/', label: 'Masters Age Calculator' },

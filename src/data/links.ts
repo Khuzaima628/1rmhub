@@ -23,6 +23,7 @@ export const LINKS = {
   dumbbellBench: { href: '/dumbbell-bench-press-calculator/', title: 'Dumbbell Bench Press Calculator', text: 'Estimate your dumbbell bench max per dumbbell, with a 1RM chart.' },
   qpoints: { href: '/q-points-calculator/', title: 'Q-Points Calculator', text: 'Score a weightlifting total for bodyweight with Q-points, next to Sinclair.' },
   mastersAge: { href: '/masters-age-calculator/', title: 'Masters Age Calculator', text: 'Age-adjust a powerlifting total or DOTS score with McCulloch coefficients.' },
+  ratio: { href: '/squat-bench-deadlift-ratio/', title: 'Squat, Bench and Deadlift Ratio', text: 'Compare how your total splits between the three lifts with real competitors.' },
   bench225: { href: '/225-bench-test-calculator/', title: '225 Bench Test Calculator', text: 'Turn your reps with 225 lb into a bench press max (NFL-225 test).' },
   percent: { href: '/1rm-percentage-calculator/', title: '1RM Percentage Calculator', text: 'Turn a known 1RM into working weights, e.g. 80% for sets of five.' },
   plates: { href: '/plate-calculator/', title: 'Plate Calculator', text: 'See which plates to load per side — never over your target.' },

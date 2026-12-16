@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LiftRatioCalculator from '../components/LiftRatioCalculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import CiteThis from '../components/CiteThis.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import data from '../data/opl-ratios.json';
+import { CLASSES } from '../lib/strength-percentile.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = 'Squat, Bench and Deadlift Ratio: Calculator and Real Data';
+const lifters = (data.groups.M.all.count + data.groups.F.all.count).toLocaleString('en-US');
+const description = `Is your bench too low for your squat? Compare your squat, bench and deadlift ratio with ${lifters} raw powerlifters, by sex and weight class.`;
+const path = '/squat-bench-deadlift-ratio/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+const exportDate = formatDate(data.exportDate);
+
+type Group = { count: number; squat: number[]; bench: number[]; deadlift: number[] };
+const groups = data.groups as Record<'M' | 'F', Record<string, Group>>;
+const M = groups.M.all;
+const F = groups.F.all;
+const lifts = [{ key: 'squat' as const, name: 'Squat' }, { key: 'bench' as const, name: 'Bench press' }, { key: 'deadlift' as const, name: 'Deadlift' }];
+const tables = [{ sex: 'M' as const, who: 'Men' }, { sex: 'F' as const, who: 'Women' }];
+const lightM = groups.M['59'], heavyM = groups.M['120+'], lightF = groups.F['47'], heavyF = groups.F['84+'];
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub Big 3 Ratio Calculator', description,
+    features: ['Share of total for squat, bench press and deadlift', 'Comparison with raw competitors', 'Ratios by IPF weight class for men and women'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: 'Squat, Bench and Deadlift Ratio', href: path }]} jsonLd={jsonLd}>
+  <h1>Squat, Bench and Deadlift Ratio</h1>
+  <p class="lead">
+    See how your total splits between the three lifts, and how that compares with real powerlifting
+    results.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time> · Data exported {exportDate}</p>
+
+  <LiftRatioCalculator />
+
+  <div class="prose">
+    <section aria-labelledby="ratio-answer-heading">
+      <h2 id="ratio-answer-heading">What is a normal squat, bench and deadlift ratio?</h2>
+      <p class="answer">
+        Among raw competitors, a typical man&rsquo;s total is about {M.squat[1]}% squat, {M.bench[1]}%
+        bench press and {M.deadlift[1]}% deadlift. For women it is about {F.squat[1]}%, {F.bench[1]}%
+        and {F.deadlift[1]}%.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Each lift as a share of the total: median (middle half of lifters)</caption>
+          <thead><tr><th scope="col">Lift</th><th scope="col" class="num">Men</th><th scope="col" class="num">Women</th></tr></thead>
+          <tbody>
+            {lifts.map((l) => (<tr><th scope="row">{l.name}</th><td class="num">{M[l.key][1]}% ({M[l.key][0]}–{M[l.key][2]}%)</td><td class="num">{F[l.key][1]}% ({F[l.key][0]}–{F[l.key][2]}%)</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Women&rsquo;s totals lean more on the squat and deadlift, and men&rsquo;s more on the bench press.
+      </p>
+    </section>
+
+    <section aria-labelledby="ratio-class-heading">
+      <h2 id="ratio-class-heading">Ratio by weight class</h2>
+      <p>
+        Heavier lifters get more of their total from the squat and less from the deadlift. The
+        median deadlift share falls from {lightM.deadlift[1]}% in the men&rsquo;s 59 kg class to
+        {' '}{heavyM.deadlift[1]}% in the 120+ kg class, and from {lightF.deadlift[1]}% to {heavyF.deadlift[1]}%
+        between the women&rsquo;s 47 kg and 84+ kg classes.
+      </p>
+      <PrintChart>
+      {tables.map((t) => (
+        <div class="table-wrap">
+          <table>
+            <caption>{t.who}: median share of the total by IPF weight class</caption>
+            <thead><tr><th scope="col">Class</th><th scope="col" class="num">Lifters</th><th scope="col" class="num">Squat</th><th scope="col" class="num">Bench</th><th scope="col" class="num">Deadlift</th></tr></thead>
+            <tbody>
+              {CLASSES[t.sex].map((c) => { const g = groups[t.sex][c.id]; return (
+                <tr><th scope="row">{c.label}</th><td class="num">{g.count.toLocaleString('en-US')}</td><td class="num">{g.squat[1]}%</td><td class="num">{g.bench[1]}%</td><td class="num">{g.deadlift[1]}%</td></tr>
+              ); })}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="ratio-data-heading">
+      <h2 id="ratio-data-heading">Where the numbers come from</h2>
+      <p>
+        We used {lifters} lifters from the public OpenPowerlifting database: raw, full-power meets with
+        a valid result. Each lifter counts once, with the three lifts from their best total. Each lift is
+        ranked separately, so the three medians add up to about 100%, not always exactly.
+      </p>
+    </section>
+
+    <section aria-labelledby="ratio-faq-heading">
+      <h2 id="ratio-faq-heading">Lift ratios: common questions</h2>
+      <h3>Does an unusual ratio mean I have a weak lift?</h3>
+      <p>
+        Not by itself. Arm and leg length, training history and technique all change which lift comes
+        easily. A quarter of competitors sit below the typical range on each lift and a quarter above
+        it. If one lift is far outside it, that is a reason to look at your training, not a diagnosis.
+      </p>
+      <h3>Should I train to match these ratios?</h3>
+      <p>
+        No. They describe what competitors lift, not a target. Adding weight to any lift raises your
+        total, whatever it does to the ratio.
+      </p>
+      <h3>Should my deadlift be higher than my squat?</h3>
+      <p>
+        For most raw competitors it is, and the median deadlift share is above the squat share in every
+        weight class here. Plenty of lifters are the other way around.
+      </p>
+      <h3>Can I use estimated maxes?</h3>
+      <p>
+        Yes, if you estimate all three the same way, for example with the <a href="/">1RM calculator</a>.
+        The ratio is then an estimate as well.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.strength, LINKS.squatStandards, LINKS.benchStandards, LINKS.deadliftStandards]} />
+  <p class="disclaimer">
+    This page uses data from the OpenPowerlifting project, <a href="https://www.openpowerlifting.org" rel="noopener">https://www.openpowerlifting.org</a>.
+    You may download a copy of the data at <a href="https://gitlab.com/openpowerlifting/opl-data" rel="noopener">https://gitlab.com/openpowerlifting/opl-data</a>.
+  </p>
+  <SourceList ids={['opldata']} />
+  <CiteThis title={title} url={url} date={reviewedFor(path)} />
+</BaseLayout>
