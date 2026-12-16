@@ -86,6 +86,11 @@ export const SOURCES: Record<string, Source> = {
     text: 'The OpenPowerlifting Project. McCulloch points and age coefficients source code (crates/coefficients/src/mcculloch.rs), with the Foster, McCulloch and USAPL ranges documented.',
     url: 'https://gitlab.com/openpowerlifting/opl-data/-/blob/main/crates/coefficients/src/mcculloch.rs',
   },
+  mann2012: {
+    id: 'mann2012',
+    text: 'Mann, J. B., Stoner, J. D., & Mayhew, J. L. (2012). NFL-225 test to predict 1RM bench press in NCAA Division I football players. Journal of Strength and Conditioning Research, 26(10), 2623–2631.',
+    url: 'https://doi.org/10.1519/JSC.0b013e31826791ef',
+  },
   huebner2023: {
     id: 'huebner2023',
     text: 'Huebner, M., Meltzer, D. E., Bjarnason, Á., & Perperoglou, A. (2023). Comparison of Olympic-style weightlifting performances of elite athletes: scaling models account for body mass. Medicine & Science in Sports & Exercise, 55(12), 2281–2289 (Table 1).',

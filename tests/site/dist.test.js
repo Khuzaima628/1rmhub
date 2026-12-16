@@ -66,7 +66,7 @@ describe('every indexable page has complete, unique metadata', () => {
     expect(routes).toEqual([
       '/', '/1rm-percentage-calculator/', '/531-calculator/', '/about/', '/barbell-row-calculator/', '/bench-press-calculator/',
       '/contact/', '/deadlift-calculator/', '/disclaimer/', '/guides/', '/guides/1rm-formulas/',
-      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/', '/q-points-calculator/', '/masters-age-calculator/',
+      '/front-squat-calculator/', '/hip-thrust-calculator/', '/incline-bench-press-calculator/', '/guides/how-to-test-1rm/', '/guides/increase-1rm/', '/guides/rpe-scale/', '/guides/training-max/', '/guides/what-is-1rm/', '/methodology/', '/overhead-press-calculator/', '/plate-calculator/', '/powerlifting-weight-classes/', '/privacy/', '/rpe-calculator/', '/squat-calculator/', '/strength-percentile-calculator/', '/terms/', '/warm-up-calculator/', '/dots-calculator/', '/sinclair-calculator/', '/guides/barbell-weight/', '/calculators/', '/weighted-pull-up-calculator/', '/bench-press-standards/', '/squat-standards/', '/leg-press-calculator/', '/deadlift-standards/', '/smolov-calculator/', '/rep-max-calculator/', '/meet-attempt-calculator/', '/kg-to-lb-chart/', '/dumbbell-bench-press-calculator/', '/q-points-calculator/', '/masters-age-calculator/', '/225-bench-test-calculator/',
     ].sort());
   });
 
@@ -508,5 +508,13 @@ describe('Masters age page', () => {
     expect(html).toContain('data-age-calculator');
     expect(html).toMatch(/<th scope="row"[^>]*>90<\/th><td class="num"[^>]*>2\.549<\/td>/);
     expect(html).toMatch(/<th scope="row"[^>]*>41<\/th><td class="num"[^>]*>1\.010<\/td>/);
+  });
+});
+
+describe('225 bench test page', () => {
+  it('has the calculator and the published equation in the chart', () => {
+    const html = readFileSync(join(DIST, '225-bench-test-calculator', 'index.html'), 'utf8');
+    expect(html).toContain('data-bench225-calculator');
+    expect(html).toMatch(/<th scope="row"[^>]*>20<\/th><td class="num"[^>]*>364<\/td><td class="num"[^>]*>165\.1<\/td>/);
   });
 });

@@ -62,6 +62,7 @@ const PAGE_REVIEWED: Record<string, string> = {
   '/dumbbell-bench-press-calculator/': '2026-12-08',
   '/q-points-calculator/': '2026-12-10',
   '/masters-age-calculator/': '2026-12-10',
+  '/225-bench-test-calculator/': '2026-12-16',
 };
 
 /** Last-reviewed date (YYYY-MM-DD) for a page path such as '/dots-calculator/'. */
@@ -135,6 +136,7 @@ export const FOOTER_GROUPS = [
       { href: '/hip-thrust-calculator/', label: 'Hip Thrust Calculator' },
       { href: '/leg-press-calculator/', label: 'Leg Press Calculator' },
       { href: '/dumbbell-bench-press-calculator/', label: 'Dumbbell Bench Press Calculator' },
+      { href: '/225-bench-test-calculator/', label: '225 Bench Test Calculator' },
       { href: '/1rm-percentage-calculator/', label: '1RM Percentage Calculator' },
       { href: '/plate-calculator/', label: 'Plate Calculator' },
       { href: '/warm-up-calculator/', label: 'Warm-up Calculator' },

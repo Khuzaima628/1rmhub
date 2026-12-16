@@ -1,0 +1,46 @@
+---
+// 225 lb bench press test: reps in, estimated bench 1RM out.
+// Math: src/lib/bench225.js (tested; Mann, Stoner & Mayhew 2012).
+---
+<section class="card calculator" aria-labelledby="b225-heading" data-bench225-calculator>
+  <h2 id="b225-heading">225 bench test calculator</h2>
+  <noscript><p class="notice">This calculator runs in your browser and needs JavaScript enabled. The chart below works without it.</p></noscript>
+  <p class="hint">Enter the most full reps you can do with 225 lb (102 kg) in one set.</p>
+  <form id="b225-form" novalidate>
+    <div class="field">
+      <label for="b225-reps">Reps with 225 lb</label>
+      <input id="b225-reps" type="number" inputmode="numeric" min="1" max="50" step="1" placeholder="e.g. 15" autocomplete="off" aria-describedby="b225-error" />
+    </div>
+    <div class="actions"><button type="submit" class="btn btn-primary">Estimate my bench max</button></div>
+    <p class="error" id="b225-error" role="alert" hidden></p>
+  </form>
+  <div id="b225-result" aria-live="polite"></div>
+</section>
+
+<script>
+  import { bench225Max, BENCH225_SEE_KG, BENCH225_MAX_REPS } from '../lib/bench225.js';
+  import { fromKg } from '../lib/onerepmax.js';
+  import { num, showFieldError, clearFieldError } from '../scripts/dom.js';
+
+  const root = document.querySelector<HTMLElement>('[data-bench225-calculator]');
+  if (root) {
+    const repsEl = root.querySelector<HTMLInputElement>('#b225-reps')!;
+    const errorEl = root.querySelector<HTMLElement>('#b225-error')!;
+    const out = root.querySelector<HTMLElement>('#b225-result')!;
+    root.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFieldError(errorEl, [repsEl]);
+      out.innerHTML = '';
+      const reps = Number(repsEl.value);
+      const kg = repsEl.value.trim() === '' ? null : bench225Max(reps);
+      if (kg === null) return showFieldError(errorEl, `Enter a whole number of reps from 1 to ${BENCH225_MAX_REPS}.`, repsEl);
+      const lb = (v: number) => num(fromKg(v, 'lb'), 0);
+      out.innerHTML = `<div class="result-headline">
+          <div class="result-label">Estimated bench press 1RM</div>
+          <div class="result-big">${lb(kg)} lb</div>
+          <p class="result-sub">${num(kg, 1)} kg from ${reps} ${reps === 1 ? 'rep' : 'reps'} with 225 lb. Typical error ±${num(fromKg(BENCH225_SEE_KG, 'lb'), 0)} lb (${BENCH225_SEE_KG} kg), so roughly ${lb(kg - BENCH225_SEE_KG)}–${lb(kg + BENCH225_SEE_KG)} lb.</p>
+          ${reps < 3 ? '<p class="result-sub">With only 1 or 2 reps, 225 lb is already close to your max, so this equation can read high. Use the <a href="/bench-press-calculator/">bench press calculator</a> instead.</p>' : ''}
+        </div>`;
+    });
+  }
+</script>

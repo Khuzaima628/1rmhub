@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bench225Calculator from '../components/Bench225Calculator.astro';
+import RelatedLinks from '../components/RelatedLinks.astro';
+import SourceList from '../components/SourceList.astro';
+import AdSlot from '../components/AdSlot.astro';
+import PrintChart from '../components/PrintChart.astro';
+import { bench225Max, BENCH225_SEE_KG, BENCH225_INTERCEPT_KG, BENCH225_KG_PER_REP } from '../lib/bench225.js';
+import { estimateAll, fromKg, toKg } from '../lib/onerepmax.js';
+import { webAppNode, webPageNode } from '../lib/schema';
+import { LINKS } from '../data/links';
+import { formatDate, reviewedFor, EDITOR } from '../config/site';
+
+const title = '225 Bench Press Test Calculator: Reps to 1RM (NFL-225)';
+const description =
+  'How much can you bench if you can rep 225? Turn your 225 lb reps into a bench press max with the NFL-225 test equation, plus a 1 to 35 rep chart.';
+const path = '/225-bench-test-calculator/';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const url = `${site}${path}`;
+
+const kg = (r: number) => bench225Max(r)!;
+const lb = (v: number) => Math.round(fromKg(v, 'lb'));
+const repsFor = (maxLb: number, errKg = 0) => Math.round((toKg(maxLb, 'lb') + errKg - BENCH225_INTERCEPT_KG) / BENCH225_KG_PER_REP);
+const chart = Array.from({ length: 35 }, (_, i) => i + 1);
+const compare = [3, 5, 8, 10, 12].map((r) => ({ r, test: lb(kg(r)), avg: estimateAll(225, r) }));
+
+const jsonLd = [
+  webPageNode({ site, url, name: title, description, reviewed: reviewedFor(path) }),
+  webAppNode({ site, url, name: '1RMHub 225 Bench Test Calculator', description,
+    features: ['Bench press 1RM from reps with 225 lb', 'Published NFL-225 test equation with its error', 'Chart from 1 to 35 reps in lb and kg'] }),
+];
+---
+<BaseLayout title={title} description={description} path={path} crumbs={[{ name: '225 Bench Test Calculator', href: path }]} jsonLd={jsonLd}>
+  <h1>225 Bench Press Test Calculator</h1>
+  <p class="lead">
+    How many times can you bench 225? Enter your reps to estimate your bench press max with an
+    equation built from college football players who did exactly this test.
+  </p>
+  <p class="page-meta">By <a href={EDITOR.href} rel="author">{EDITOR.name}</a> · Last reviewed <time datetime={reviewedFor(path)}>{formatDate(reviewedFor(path))}</time></p>
+
+  <Bench225Calculator />
+
+  <div class="prose">
+    <section aria-labelledby="b225-how-heading">
+      <h2 id="b225-how-heading">How to turn 225 reps into a bench max</h2>
+      <p class="answer">
+        <strong>1RM in kg = 103.5 + 3.08 × reps with 225 lb.</strong> For example, 10 reps estimates
+        a bench max of about {lb(kg(10))} lb ({kg(10).toFixed(1)} kg), and 20 reps about
+        {' '}{lb(kg(20))} lb ({kg(20).toFixed(1)} kg). Each extra rep adds about 7 lb.
+      </p>
+      <p>
+        The equation comes from a study of 289 NCAA Division I football players at one program, tested
+        over five years (Mann, Stoner and Mayhew, 2012). Reps with 225 lb tracked the measured max very
+        closely (r = 0.95), with a standard error of {BENCH225_SEE_KG} kg, about {lb(BENCH225_SEE_KG)} lb.
+      </p>
+    </section>
+
+    <section aria-labelledby="b225-chart-heading">
+      <h2 id="b225-chart-heading">225 bench press reps chart</h2>
+      <PrintChart>
+      <div class="table-wrap">
+        <table>
+          <caption>Estimated bench press 1RM by reps with 225 lb</caption>
+          <thead><tr><th scope="col">Reps with 225 lb</th><th scope="col" class="num">1RM (lb)</th><th scope="col" class="num">1RM (kg)</th></tr></thead>
+          <tbody>
+            {chart.map((r) => (<tr><th scope="row">{r}</th><td class="num">{lb(kg(r))}</td><td class="num">{kg(r).toFixed(1)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">1RM (kg) = 103.5 + 3.08 × reps (Mann et al., 2012). At 1–2 reps the equation can read high.</p>
+      </PrintChart>
+    </section>
+
+    <section aria-labelledby="b225-vs-heading">
+      <h2 id="b225-vs-heading">225 test vs normal 1RM formulas</h2>
+      <p>
+        Normal formulas work with any weight but become unreliable above about 10 reps. The 225 test
+        equation works only with 225 lb, but it was fitted to this exact test.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption>Bench max from 225 lb: the 225 test and our six-formula average (lb)</caption>
+          <thead><tr><th scope="col">Reps</th><th scope="col" class="num">225 test</th><th scope="col" class="num">Six formulas, average</th><th scope="col" class="num">Six formulas, range</th></tr></thead>
+          <tbody>
+            {compare.map((c) => (<tr><th scope="row">{c.r}</th><td class="num">{c.test}</td><td class="num">{Math.round(c.avg.average)}</td><td class="num">{Math.round(c.avg.min)}–{Math.round(c.avg.max)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>For any other weight, use the <a href="/bench-press-calculator/">bench press calculator</a>.</p>
+    </section>
+
+    <section aria-labelledby="b225-faq-heading">
+      <h2 id="b225-faq-heading">225 bench test: common questions</h2>
+      <h3>How many reps of 225 is a 315 bench?</h3>
+      <p>
+        About {repsFor(315)} reps with this equation. With its typical error, a 315 lb max could show up
+        as anywhere from about {repsFor(315, -BENCH225_SEE_KG)} to {repsFor(315, BENCH225_SEE_KG)} reps.
+      </p>
+      <h3>Does it work if I don&rsquo;t play football?</h3>
+      <p>
+        Treat it as a rougher guide. It was built only from Division I players, who are big, strong and
+        train for the test. The authors themselves asked for more checks on players from other programs.
+      </p>
+      <h3>What if I can&rsquo;t bench 225 lb yet?</h3>
+      <p>
+        This test needs at least a few reps with 225 lb. Use a lighter weight you can lift for 3–6 reps
+        in the <a href="/bench-press-calculator/">bench press calculator</a> instead.
+      </p>
+    </section>
+  </div>
+
+  <AdSlot />
+
+  <RelatedLinks items={[LINKS.bench, LINKS.benchStandards, LINKS.repMax, LINKS.dumbbellBench]} />
+  <p class="disclaimer">1RMHub is not affiliated with or endorsed by the National Football League.</p>
+  <SourceList ids={['mann2012']} />
+</BaseLayout>
